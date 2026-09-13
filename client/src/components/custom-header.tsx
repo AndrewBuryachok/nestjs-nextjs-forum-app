@@ -5,7 +5,8 @@ import {
   Flex,
   IconButton,
 } from '@chakra-ui/react';
-import { LuBell, LuMenu, LuUser } from 'react-icons/lu';
+import { LuBell, LuUser } from 'react-icons/lu';
+import NavbarDrawer from './navbar-drawer';
 import ThemeButton from './theme-button';
 
 export default function CustomHeader() {
@@ -13,9 +14,7 @@ export default function CustomHeader() {
     <Box as='header' bg='bg' position='sticky' top='0' zIndex='sticky'>
       <Container maxW='5xl' p='4'>
         <Flex justify='space-between'>
-          <IconButton size='xs' variant='ghost'>
-            <LuMenu />
-          </IconButton>
+          <NavbarDrawer />
           <ButtonGroup size='xs' variant='ghost'>
             <ThemeButton />
             <IconButton>
