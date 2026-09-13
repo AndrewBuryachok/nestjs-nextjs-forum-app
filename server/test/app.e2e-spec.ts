@@ -23,13 +23,13 @@ describe('App', () => {
     it('GET /users', () => {
       return request(app.getHttpServer())
         .get('/users')
-        .expect((res) => expect(res.body.length).toBeGreaterThan(0));
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
     });
 
     it('GET /users/all', () => {
       return request(app.getHttpServer())
         .get('/users/all')
-        .expect((res) => expect(res.body.length).toBeGreaterThan(0));
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
     });
   });
 });
