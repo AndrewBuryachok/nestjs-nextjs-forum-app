@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { User } from './user.entity';
+import { Request, Response } from '../../common/interfaces';
 
 @Injectable()
 export class UsersService {
@@ -10,15 +11,19 @@ export class UsersService {
     private usersRepository: Repository<User>,
   ) {}
 
-  getMainUsers(): Promise<User[]> {
-    return this.getUsersQueryBuilder().getMany();
+  async getMainUsers(req: Request): Promise<Response<User>> {
+    const [data, total] =
+      await this.getUsersQueryBuilder(req).getManyAndCount();
+    return { data, total };
   }
 
-  getAllUsers(): Promise<User[]> {
-    return this.getUsersQueryBuilder().getMany();
+  async getAllUsers(req: Request): Promise<Response<User>> {
+    const [data, total] =
+      await this.getUsersQueryBuilder(req).getManyAndCount();
+    return { data, total };
   }
 
-  private getUsersQueryBuilder(): SelectQueryBuilder<User> {
+  private getUsersQueryBuilder(req: Request): SelectQueryBuilder<User> {
     return this.usersRepository
       .createQueryBuilder('user')
       .select([
@@ -28,6 +33,8 @@ export class UsersService {
         'user.roles',
         'user.createdAt',
       ])
-      .orderBy('user.id', 'DESC');
+      .orderBy('user.id', 'DESC')
+      .skip(req.skip)
+      .take(req.take);
   }
 }
