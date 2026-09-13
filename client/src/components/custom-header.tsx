@@ -1,18 +1,13 @@
-import {
-  Box,
-  ButtonGroup,
-  Container,
-  Flex,
-  IconButton,
-} from '@chakra-ui/react';
+import { Box, ButtonGroup, Flex, IconButton } from '@chakra-ui/react';
 import { LuBell, LuUser } from 'react-icons/lu';
+import CustomContainer from './custom-container';
 import NavbarDrawer from './navbar-drawer';
 import ThemeButton from './theme-button';
 
 export default function CustomHeader() {
   return (
     <Box as='header' bg='bg' position='sticky' top='0' zIndex='sticky'>
-      <Container maxW='5xl' p='4'>
+      <CustomContainer>
         <Flex justify='space-between'>
           <NavbarDrawer />
           <ButtonGroup size='xs' variant='ghost'>
@@ -25,7 +20,7 @@ export default function CustomHeader() {
             </IconButton>
           </ButtonGroup>
         </Flex>
-      </Container>
+      </CustomContainer>
     </Box>
   );
 }
