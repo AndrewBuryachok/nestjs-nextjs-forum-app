@@ -5,6 +5,7 @@ import UsersCard from './users-card';
 
 type Props = {
   tab: keyof typeof PAGE_TABS_MAP.users;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
 export default function UsersGallery(props: Props) {
@@ -12,6 +13,7 @@ export default function UsersGallery(props: Props) {
     <CustomGallery<User>
       page='users'
       tab={props.tab}
+      searchParams={props.searchParams}
       render={(user) => <UsersCard tab={props.tab} user={user} />}
     />
   );

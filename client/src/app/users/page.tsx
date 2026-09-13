@@ -5,6 +5,10 @@ export function generateMetadata() {
   return generateUsersMetadata({ tab: 'main' });
 }
 
-export default function Page() {
-  return <UsersPage tab='main' />;
+type Props = {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+};
+
+export default function Page(props: Props) {
+  return <UsersPage tab='main' searchParams={props.searchParams} />;
 }
