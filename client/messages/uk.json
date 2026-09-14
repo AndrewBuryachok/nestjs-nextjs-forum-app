@@ -1,4 +1,19 @@
 {
+  "actions": {
+    "view": "Переглянути"
+  },
+  "buttons": {
+    "close": "Закрити"
+  },
+  "columns": {
+    "id": "Ідентифікатор",
+    "registered": "Зареєстровано",
+    "roles": "Ролі",
+    "user": "Користувач"
+  },
+  "dialogs": {
+    "user": "Користувача"
+  },
   "drawers": {
     "navbar": {
       "title": "Меню"
