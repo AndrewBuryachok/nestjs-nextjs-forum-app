@@ -16,4 +16,9 @@ export class UsersController {
   getAllUsers(@Query() req: Request): Promise<Response<User>> {
     return this.usersService.getAllUsers(req);
   }
+
+  @Get('all/select')
+  selectAllUsers(): Promise<User[]> {
+    return this.usersService.selectAllUsers();
+  }
 }
