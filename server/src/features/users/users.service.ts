@@ -23,6 +23,17 @@ export class UsersService {
     return { data, total };
   }
 
+  selectAllUsers(): Promise<User[]> {
+    return this.selectUsersQueryBuilder().getMany();
+  }
+
+  private selectUsersQueryBuilder(): SelectQueryBuilder<User> {
+    return this.usersRepository
+      .createQueryBuilder('user')
+      .select(['user.id', 'user.nick', 'user.avatar'])
+      .orderBy('user.nick', 'ASC');
+  }
+
   private getUsersQueryBuilder(req: Request): SelectQueryBuilder<User> {
     return this.usersRepository
       .createQueryBuilder('user')
