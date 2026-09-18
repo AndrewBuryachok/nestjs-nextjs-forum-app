@@ -1,6 +1,8 @@
 import { Suspense } from 'react';
+import { Flex } from '@chakra-ui/react';
 import { PAGE_TABS_MAP } from '@/config/navigation';
 import CustomHeading from './custom-heading';
+import SearchButton from './search-button';
 import CustomTabs from './custom-tabs';
 import GallerySkeleton from './gallery-skeleton';
 
@@ -13,7 +15,10 @@ type Props = {
 export default function CustomPage(props: Props) {
   return (
     <>
-      <CustomHeading page={props.page} />
+      <Flex justify='space-between'>
+        <CustomHeading page={props.page} />
+        <SearchButton />
+      </Flex>
       <CustomTabs page={props.page} tab={props.tab} />
       <Suspense fallback={<GallerySkeleton />}>{props.gallery}</Suspense>
     </>
