@@ -1,8 +1,10 @@
 import { Module, ValidationPipe } from '@nestjs/common';
-import { APP_PIPE } from '@nestjs/core';
+import { APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AuthModule } from './features/auth/auth.module';
 import { UsersModule } from './features/users/users.module';
+import { AtGuard } from './common/guards';
 
 @Module({
   imports: [
@@ -22,9 +24,11 @@ import { UsersModule } from './features/users/users.module';
         ssl: true,
       }),
     }),
+    AuthModule,
     UsersModule,
   ],
   providers: [
+    { provide: APP_GUARD, useClass: AtGuard },
     {
       provide: APP_PIPE,
       useValue: new ValidationPipe({ transform: true, whitelist: true }),
