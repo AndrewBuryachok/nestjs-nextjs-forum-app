@@ -1,8 +1,9 @@
 import { Box, ButtonGroup, Flex, IconButton } from '@chakra-ui/react';
-import { LuBell, LuUser } from 'react-icons/lu';
+import { LuBell } from 'react-icons/lu';
 import CustomContainer from './custom-container';
 import NavbarDrawer from './navbar-drawer';
 import ThemeButton from './theme-button';
+import AuthMenu from '@/features/auth/components/auth-menu';
 
 export default function CustomHeader() {
   return (
@@ -15,9 +16,7 @@ export default function CustomHeader() {
             <IconButton>
               <LuBell />
             </IconButton>
-            <IconButton>
-              <LuUser />
-            </IconButton>
+            <AuthMenu />
           </ButtonGroup>
         </Flex>
       </CustomContainer>
