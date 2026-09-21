@@ -1,6 +1,6 @@
 export const PAGE_TABS_MAP = {
   users: {
-    main: {},
+    main: { public: true },
     all: {},
   },
 };
