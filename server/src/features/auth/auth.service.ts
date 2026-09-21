@@ -60,6 +60,7 @@ export class AuthService {
       jwtid: randomUUID(),
     });
     await this.usersService.setUserToken(user.id, hashSha256(refresh));
-    return { access, refresh };
+    const { id, nick, avatar } = user;
+    return { user: { id, nick, avatar }, access, refresh };
   }
 }
