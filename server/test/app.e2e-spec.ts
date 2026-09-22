@@ -1,9 +1,14 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
+import { User } from '../src/features/users/user.entity';
 import { Tokens } from '../src/common/interfaces';
+import { hashData } from '../src/common/utils';
+import { Role } from '../src/common/enums';
 
 describe('App', () => {
   let app: INestApplication<App>;
@@ -14,15 +19,32 @@ describe('App', () => {
     }).compile();
     app = moduleFixture.createNestApplication();
     await app.init();
+    const usersRepository = moduleFixture.get<Repository<User>>(
+      getRepositoryToken(User),
+    );
+    const nick = 'Admin';
+    const password = await hashData('12345678');
+    const roles = [Role.ADMIN];
+    const user = usersRepository.create({ nick, password, roles });
+    await usersRepository.save(user);
   });
 
   afterAll(async () => {
     await app.close();
   });
 
+  let admin: Tokens;
   let user: Tokens;
 
   describe('Auth', () => {
+    it('POST /auth/login', () => {
+      return request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ nick: 'Admin', password: '12345678' })
+        .expect(201)
+        .then((res) => (admin = res.body));
+    });
+
     it('POST /auth/register', () => {
       return request(app.getHttpServer())
         .post('/auth/register')
@@ -65,7 +87,7 @@ describe('App', () => {
     it('GET /users/all', () => {
       return request(app.getHttpServer())
         .get('/users/all')
-        .set('Authorization', `Bearer ${user.access}`)
+        .set('Authorization', `Bearer ${admin.access}`)
         .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
     });
 
