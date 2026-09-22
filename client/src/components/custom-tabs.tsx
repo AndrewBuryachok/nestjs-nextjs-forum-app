@@ -19,6 +19,7 @@ export default function CustomTabs(props: Props) {
             page={props.page}
             tab={key}
             public={'public' in value}
+            roles={'roles' in value ? value.roles : []}
           />
         ))}
       </Tabs.List>

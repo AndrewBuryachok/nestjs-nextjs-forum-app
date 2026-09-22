@@ -2,6 +2,7 @@ import xior from 'xior';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { PAGE_TABS_MAP } from './config/navigation';
+import { canAccess } from './lib/access';
 import { decrypt, encrypt, sessionOptions } from './lib/session';
 import { accessTokenOptions, refreshTokenOptions } from './lib/tokens';
 import { Tokens } from './types/tokens';
@@ -42,7 +43,8 @@ export async function proxy(request: NextRequest) {
     for (const [tabKey, tabValue] of Object.entries(pageValue)) {
       if (pageKey === page && tabKey === tab) {
         const isPublic = 'public' in tabValue;
-        if (!isPublic && !session) {
+        const roles = 'roles' in tabValue ? tabValue.roles : [];
+        if (!canAccess(isPublic, roles, session?.user.roles)) {
           const result = NextResponse.redirect(new URL('/', request.url));
           response.cookies
             .getAll()

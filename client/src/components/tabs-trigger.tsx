@@ -4,11 +4,14 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Tabs } from '@chakra-ui/react';
 import { useAuthContext } from '@/providers/auth-provider';
+import { canAccess } from '@/lib/access';
+import { Role } from '@/constants/roles';
 
 type Props = {
   page: string;
   tab: string;
   public: boolean;
+  roles: Role[];
 };
 
 export default function TabsTrigger(props: Props) {
@@ -16,7 +19,7 @@ export default function TabsTrigger(props: Props) {
 
   const { user } = useAuthContext();
 
-  const disabled = !props.public && !user;
+  const disabled = !canAccess(props.public, props.roles, user?.roles);
 
   return disabled ? (
     <Tabs.Trigger disabled value={props.tab}>

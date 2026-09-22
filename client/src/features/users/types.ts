@@ -6,7 +6,10 @@ export interface BaseUser {
   avatar: string;
 }
 
-export interface User extends BaseUser {
+export interface BaseUserWithRoles extends BaseUser {
   roles: Role[];
+}
+
+export interface User extends BaseUserWithRoles {
   createdAt: string;
 }
