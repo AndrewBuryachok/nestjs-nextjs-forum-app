@@ -2,11 +2,12 @@ import {
   BadRequestException,
   Injectable,
   InternalServerErrorException,
+  NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, Repository, SelectQueryBuilder } from 'typeorm';
 import { User } from './user.entity';
-import { CreateUserDto } from './user.dto';
+import { CreateUserDto, EditUserProfileDto } from './user.dto';
 import { UserError } from './user-errors.enum';
 import { Request, Response } from '../../common/interfaces';
 
@@ -47,11 +48,28 @@ export class UsersService {
     await this.resetToken(userId);
   }
 
-  async throwIfNickAlreadyUsed(nick: string): Promise<void> {
+  async editUserProfile(
+    userId: number,
+    dto: EditUserProfileDto,
+  ): Promise<void> {
+    await this.throwIfUserNotFound(userId);
+    await this.throwIfNickAlreadyUsed(dto.nick, userId);
+    await this.editProfile(userId, dto);
+  }
+
+  async throwIfNickAlreadyUsed(nick: string, id?: number): Promise<void> {
     const user = await this.findUserByNick(nick);
-    if (user) {
+    if (user && user.id !== id) {
       throw new BadRequestException(UserError.NICK_ALREADY_USED);
     }
+  }
+
+  async throwIfUserNotFound(userId: number): Promise<User> {
+    const user = await this.findUserById(userId);
+    if (!user) {
+      throw new NotFoundException(UserError.NOT_FOUND);
+    }
+    return user;
   }
 
   findUserById(id: number): Promise<User | null> {
@@ -88,6 +106,20 @@ export class UsersService {
       await this.usersRepository.update({ id }, { token: '' });
     } catch (error) {
       throw new InternalServerErrorException(UserError.RESET_TOKEN_FAILED);
+    }
+  }
+
+  private async editProfile(
+    id: number,
+    dto: EditUserProfileDto,
+  ): Promise<void> {
+    try {
+      await this.usersRepository.update(
+        { id },
+        { nick: dto.nick, avatar: dto.avatar },
+      );
+    } catch (error) {
+      throw new InternalServerErrorException(UserError.EDIT_PROFILE_FAILED);
     }
   }
 
