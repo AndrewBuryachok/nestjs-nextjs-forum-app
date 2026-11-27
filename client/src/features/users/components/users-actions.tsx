@@ -1,6 +1,7 @@
 import { PAGE_TABS_MAP } from '@/config/navigation';
 import { User } from '../types';
 import { viewUserAction } from '../actions/view-user-action';
+import { editUserProfileAction } from '../actions/edit-user-profile-action';
 import CustomActions from '@/components/custom-actions';
 
 type Props = {
@@ -9,9 +10,14 @@ type Props = {
 };
 
 export default function UsersActions(props: Props) {
+  const actions = {
+    main: [],
+    all: [editUserProfileAction],
+  }[props.tab];
+
   return (
     <CustomActions
-      actions={[viewUserAction].map((action) => action(props.user))}
+      actions={[viewUserAction, ...actions].map((action) => action(props.user))}
     />
   );
 }

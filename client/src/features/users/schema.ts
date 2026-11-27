@@ -1,0 +1,9 @@
+import { z } from 'zod';
+
+export const editUserProfileSchema = z.object({
+  userId: z.number().int().min(1),
+  nick: z.string().min(3).max(16).regex(/^\w+$/),
+  avatar: z.string().min(3).max(16).regex(/^\w+$/).or(z.literal('')),
+});
+
+export type EditUserProfileType = z.infer<typeof editUserProfileSchema>;
