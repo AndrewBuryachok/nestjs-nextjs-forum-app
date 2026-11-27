@@ -96,5 +96,13 @@ describe('App', () => {
         .get('/users/all/select')
         .expect((res) => expect(res.body.length).toBeGreaterThan(0));
     });
+
+    it('PATCH /users/:userId/profile', () => {
+      return request(app.getHttpServer())
+        .patch(`/users/${user.user.id}/profile`)
+        .set('Authorization', `Bearer ${admin.access}`)
+        .send({ nick: user.user.nick, avatar: '' })
+        .expect(200);
+    });
   });
 });

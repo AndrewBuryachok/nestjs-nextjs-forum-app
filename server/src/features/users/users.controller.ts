@@ -1,6 +1,7 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { User } from './user.entity';
+import { EditUserProfileDto, UserIdDto } from './user.dto';
 import { Public, Roles } from '../../common/decorators';
 import { Request, Response } from '../../common/interfaces';
 import { Role } from '../../common/enums';
@@ -25,5 +26,14 @@ export class UsersController {
   @Get('all/select')
   selectAllUsers(): Promise<User[]> {
     return this.usersService.selectAllUsers();
+  }
+
+  @Roles([Role.ADMIN])
+  @Patch(':userId/profile')
+  editUserProfile(
+    @Param() { userId }: UserIdDto,
+    @Body() dto: EditUserProfileDto,
+  ): Promise<void> {
+    return this.usersService.editUserProfile(userId, dto);
   }
 }
