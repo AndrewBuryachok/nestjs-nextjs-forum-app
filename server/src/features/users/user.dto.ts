@@ -37,3 +37,11 @@ export class EditUserProfileDto {
   @Matches(/^\w+$/)
   avatar: string;
 }
+
+export class ChangeUserPasswordDto {
+  @IsNotEmpty()
+  @IsString()
+  @MinLength(8)
+  @MaxLength(32)
+  password: string;
+}

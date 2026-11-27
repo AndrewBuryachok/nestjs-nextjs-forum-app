@@ -7,9 +7,14 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, Repository, SelectQueryBuilder } from 'typeorm';
 import { User } from './user.entity';
-import { CreateUserDto, EditUserProfileDto } from './user.dto';
+import {
+  ChangeUserPasswordDto,
+  CreateUserDto,
+  EditUserProfileDto,
+} from './user.dto';
 import { UserError } from './user-errors.enum';
 import { Request, Response } from '../../common/interfaces';
+import { hashData } from '../../common/utils';
 
 @Injectable()
 export class UsersService {
@@ -55,6 +60,15 @@ export class UsersService {
     await this.throwIfUserNotFound(userId);
     await this.throwIfNickAlreadyUsed(dto.nick, userId);
     await this.editProfile(userId, dto);
+  }
+
+  async changeUserPassword(
+    userId: number,
+    dto: ChangeUserPasswordDto,
+  ): Promise<void> {
+    await this.throwIfUserNotFound(userId);
+    const password = await hashData(dto.password);
+    await this.changePassword(userId, { password });
   }
 
   async throwIfNickAlreadyUsed(nick: string, id?: number): Promise<void> {
@@ -120,6 +134,17 @@ export class UsersService {
       );
     } catch (error) {
       throw new InternalServerErrorException(UserError.EDIT_PROFILE_FAILED);
+    }
+  }
+
+  private async changePassword(
+    id: number,
+    dto: ChangeUserPasswordDto,
+  ): Promise<void> {
+    try {
+      await this.usersRepository.update({ id }, { password: dto.password });
+    } catch (error) {
+      throw new InternalServerErrorException(UserError.CHANGE_PASSWORD_FAILED);
     }
   }
 

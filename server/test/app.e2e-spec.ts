@@ -104,5 +104,13 @@ describe('App', () => {
         .send({ nick: user.user.nick, avatar: '' })
         .expect(200);
     });
+
+    it('PATCH /users/:userId/password', () => {
+      return request(app.getHttpServer())
+        .patch(`/users/${user.user.id}/password`)
+        .set('Authorization', `Bearer ${admin.access}`)
+        .send({ password: '12345678' })
+        .expect(200);
+    });
   });
 });
