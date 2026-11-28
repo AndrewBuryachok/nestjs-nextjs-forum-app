@@ -13,7 +13,9 @@
   "columns": {
     "avatar": "Аватар",
     "id": "Ідентифікатор",
+    "newPassword": "Новий пароль",
     "nick": "Нік",
+    "oldPassword": "Старий пароль",
     "password": "Пароль",
     "registered": "Зареєстровано",
     "roles": "Ролі",
