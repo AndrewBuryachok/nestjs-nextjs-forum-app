@@ -1,8 +1,30 @@
 'use server';
 
-import { changeUserPasswordSchema, editUserProfileSchema } from './schema';
+import {
+  changeUserPasswordSchema,
+  editMyProfileSchema,
+  editUserProfileSchema,
+} from './schema';
 import { actionClient } from '@/lib/safe-action';
 import { send } from '@/lib/api';
+import { createSession, verifySession } from '@/lib/session';
+
+export const editMyProfileAction = actionClient
+  .inputSchema(editMyProfileSchema)
+  .action(async ({ parsedInput: body }) => {
+    const res = await send('PATCH', '/users/me/profile', body);
+    if (res.ok) {
+      const session = await verifySession();
+      if (session) {
+        await createSession({
+          ...session.user,
+          nick: body.nick,
+          avatar: body.avatar,
+        });
+      }
+    }
+    return res;
+  });
 
 export const editUserProfileAction = actionClient
   .inputSchema(editUserProfileSchema)
