@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { Role } from '@/constants/roles';
 
 export const editMyProfileSchema = z.object({
   nick: z.string().min(3).max(16).regex(/^\w+$/),
@@ -26,3 +27,10 @@ export const changeUserPasswordSchema = z.object({
 });
 
 export type ChangeUserPasswordType = z.infer<typeof changeUserPasswordSchema>;
+
+export const updateUserRoleSchema = z.object({
+  userId: z.number().int().min(1),
+  role: z.enum(Role),
+});
+
+export type UpdateUserRoleType = z.infer<typeof updateUserRoleSchema>;

@@ -1,0 +1,12 @@
+import { LuBadgePlus } from 'react-icons/lu';
+import { User } from '../types';
+import AddUserRoleForm from '../forms/add-user-role-form';
+import { Role } from '@/constants/roles';
+
+export const addUserRoleAction = (user: User) => ({
+  disabled: user.roles.length === Object.values(Role).length,
+  action: 'add',
+  dialog: 'role',
+  icon: <LuBadgePlus />,
+  body: <AddUserRoleForm user={user} />,
+});
