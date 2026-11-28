@@ -128,5 +128,21 @@ describe('App', () => {
         .send({ password: '12345678' })
         .expect(200);
     });
+
+    it('POST /users/:userId/roles', () => {
+      return request(app.getHttpServer())
+        .post(`/users/${user.user.id}/roles`)
+        .set('Authorization', `Bearer ${admin.access}`)
+        .send({ role: Role.ADMIN })
+        .expect(201);
+    });
+
+    it('DELETE /users/:userId/roles', () => {
+      return request(app.getHttpServer())
+        .delete(`/users/${user.user.id}/roles`)
+        .set('Authorization', `Bearer ${admin.access}`)
+        .send({ role: Role.ADMIN })
+        .expect(200);
+    });
   });
 });

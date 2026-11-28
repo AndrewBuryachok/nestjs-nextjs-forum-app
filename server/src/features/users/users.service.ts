@@ -12,6 +12,7 @@ import {
   ChangeUserPasswordDto,
   CreateUserDto,
   EditUserProfileDto,
+  UpdateUserRoleDto,
 } from './user.dto';
 import { UserError } from './user-errors.enum';
 import { Request, Response } from '../../common/interfaces';
@@ -82,6 +83,22 @@ export class UsersService {
     await this.throwIfUserNotFound(userId);
     const password = await hashData(dto.password);
     await this.changePassword(userId, { password });
+  }
+
+  async addUserRole(userId: number, dto: UpdateUserRoleDto): Promise<void> {
+    const user = await this.throwIfUserNotFound(userId);
+    if (user.roles.includes(dto.role)) {
+      throw new BadRequestException(UserError.ALREADY_HAVE_ROLE);
+    }
+    await this.addRole(user, dto);
+  }
+
+  async removeUserRole(userId: number, dto: UpdateUserRoleDto): Promise<void> {
+    const user = await this.throwIfUserNotFound(userId);
+    if (!user.roles.includes(dto.role)) {
+      throw new BadRequestException(UserError.NOT_HAVE_ROLE);
+    }
+    await this.removeRole(user, dto);
   }
 
   async throwIfNickAlreadyUsed(nick: string, id?: number): Promise<void> {
@@ -158,6 +175,28 @@ export class UsersService {
       await this.usersRepository.update({ id }, { password: dto.password });
     } catch (error) {
       throw new InternalServerErrorException(UserError.CHANGE_PASSWORD_FAILED);
+    }
+  }
+
+  private async addRole(user: User, dto: UpdateUserRoleDto): Promise<void> {
+    try {
+      await this.usersRepository.update(
+        { id: user.id },
+        { roles: [...user.roles, dto.role] },
+      );
+    } catch (error) {
+      throw new InternalServerErrorException(UserError.ADD_ROLE_FAILED);
+    }
+  }
+
+  private async removeRole(user: User, dto: UpdateUserRoleDto): Promise<void> {
+    try {
+      await this.usersRepository.update(
+        { id: user.id },
+        { roles: user.roles.filter((role) => role !== dto.role) },
+      );
+    } catch (error) {
+      throw new InternalServerErrorException(UserError.REMOVE_ROLE_FAILED);
     }
   }
 

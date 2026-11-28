@@ -1,4 +1,5 @@
 import {
+  IsEnum,
   IsInt,
   IsNotEmpty,
   IsString,
@@ -10,6 +11,7 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { AuthDto } from '../auth/auth.dto';
+import { Role } from '../../common/enums';
 
 export class UserIdDto {
   @IsNotEmpty()
@@ -58,4 +60,10 @@ export class ChangeUserPasswordDto {
   @MinLength(8)
   @MaxLength(32)
   password: string;
+}
+
+export class UpdateUserRoleDto {
+  @IsNotEmpty()
+  @IsEnum(Role)
+  role: Role;
 }
