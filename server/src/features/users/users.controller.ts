@@ -1,10 +1,20 @@
-import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { UsersService } from './users.service';
 import { User } from './user.entity';
 import {
   ChangeMyPasswordDto,
   ChangeUserPasswordDto,
   EditUserProfileDto,
+  UpdateUserRoleDto,
   UserIdDto,
 } from './user.dto';
 import { MyId, Public, Roles } from '../../common/decorators';
@@ -65,5 +75,23 @@ export class UsersController {
     @Body() dto: ChangeUserPasswordDto,
   ): Promise<void> {
     return this.usersService.changeUserPassword(userId, dto);
+  }
+
+  @Roles([Role.ADMIN])
+  @Post(':userId/roles')
+  addUserRole(
+    @Param() { userId }: UserIdDto,
+    @Body() dto: UpdateUserRoleDto,
+  ): Promise<void> {
+    return this.usersService.addUserRole(userId, dto);
+  }
+
+  @Roles([Role.ADMIN])
+  @Delete(':userId/roles')
+  removeUserRole(
+    @Param() { userId }: UserIdDto,
+    @Body() dto: UpdateUserRoleDto,
+  ): Promise<void> {
+    return this.usersService.removeUserRole(userId, dto);
   }
 }
