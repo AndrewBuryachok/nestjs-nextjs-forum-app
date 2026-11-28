@@ -1,5 +1,6 @@
 export enum UserError {
   NICK_ALREADY_USED = 'Користувач з таким ніком вже існує',
+  INVALID_PASSWORD = 'Неправильний пароль',
   NOT_FOUND = 'Не вдалося знайти користувача',
   CREATE_FAILED = 'Не вдалося створити користувача',
   SET_TOKEN_FAILED = 'Не вдалося встановити токен користувача',

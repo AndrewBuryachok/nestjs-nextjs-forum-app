@@ -113,6 +113,14 @@ describe('App', () => {
         .expect(200);
     });
 
+    it('PATCH /users/me/password', () => {
+      return request(app.getHttpServer())
+        .patch('/users/me/password')
+        .set('Authorization', `Bearer ${user.access}`)
+        .send({ oldPassword: '12345678', newPassword: '12345678' })
+        .expect(200);
+    });
+
     it('PATCH /users/:userId/password', () => {
       return request(app.getHttpServer())
         .patch(`/users/${user.user.id}/password`)
