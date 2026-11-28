@@ -3,6 +3,8 @@ import { User } from '../types';
 import { viewUserAction } from '../actions/view-user-action';
 import { editUserProfileAction } from '../actions/edit-user-profile-action';
 import { changeUserPasswordAction } from '../actions/change-user-password-action';
+import { addUserRoleAction } from '../actions/add-user-role-action';
+import { removeUserRoleAction } from '../actions/remove-user-role-action';
 import CustomActions from '@/components/custom-actions';
 
 type Props = {
@@ -13,7 +15,12 @@ type Props = {
 export default function UsersActions(props: Props) {
   const actions = {
     main: [],
-    all: [editUserProfileAction, changeUserPasswordAction],
+    all: [
+      editUserProfileAction,
+      changeUserPasswordAction,
+      addUserRoleAction,
+      removeUserRoleAction,
+    ],
   }[props.tab];
 
   return (

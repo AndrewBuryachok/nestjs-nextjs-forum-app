@@ -7,6 +7,7 @@ import { useDialogContext } from '@/providers/dialog-provider';
 
 type Props = {
   actions: {
+    disabled?: boolean;
     action: string;
     dialog: string;
     icon: React.ReactNode;
@@ -42,6 +43,7 @@ export default function CustomActions(props: Props) {
               <Menu.Item
                 key={action.action}
                 value={action.action}
+                disabled={action.disabled}
                 onSelect={() =>
                   openActionDialog(action.action, action.dialog, action.body)
                 }
