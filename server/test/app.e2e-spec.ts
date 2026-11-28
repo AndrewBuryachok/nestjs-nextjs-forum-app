@@ -97,6 +97,14 @@ describe('App', () => {
         .expect((res) => expect(res.body.length).toBeGreaterThan(0));
     });
 
+    it('PATCH /users/me/profile', () => {
+      return request(app.getHttpServer())
+        .patch('/users/me/profile')
+        .set('Authorization', `Bearer ${user.access}`)
+        .send({ nick: user.user.nick, avatar: '' })
+        .expect(200);
+    });
+
     it('PATCH /users/:userId/profile', () => {
       return request(app.getHttpServer())
         .patch(`/users/${user.user.id}/profile`)

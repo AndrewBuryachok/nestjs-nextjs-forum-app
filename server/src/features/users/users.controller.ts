@@ -6,7 +6,7 @@ import {
   EditUserProfileDto,
   UserIdDto,
 } from './user.dto';
-import { Public, Roles } from '../../common/decorators';
+import { MyId, Public, Roles } from '../../common/decorators';
 import { Request, Response } from '../../common/interfaces';
 import { Role } from '../../common/enums';
 
@@ -30,6 +30,14 @@ export class UsersController {
   @Get('all/select')
   selectAllUsers(): Promise<User[]> {
     return this.usersService.selectAllUsers();
+  }
+
+  @Patch('me/profile')
+  editMyProfile(
+    @MyId() myId: number,
+    @Body() dto: EditUserProfileDto,
+  ): Promise<void> {
+    return this.usersService.editUserProfile(myId, dto);
   }
 
   @Roles([Role.ADMIN])
