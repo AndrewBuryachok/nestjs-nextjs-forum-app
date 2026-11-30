@@ -44,7 +44,7 @@ export default function AuthMenu() {
             <LuUser />
           </IconButton>
         ) : (
-          <UserAvatar user={user} />
+          <UserAvatar withoutCircle user={user} />
         )}
       </Menu.Trigger>
       <Portal>
