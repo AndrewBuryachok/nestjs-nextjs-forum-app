@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { UsersService } from '../users/users.service';
+import { Notification } from '../../common/enums';
 
 @Injectable()
 export class MqttService implements OnModuleInit, OnModuleDestroy {
@@ -20,7 +21,9 @@ export class MqttService implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   onModuleInit() {
-    this.client = mqtt.connect(this.configService.getOrThrow('MQTT_URL'));
+    this.client = mqtt.connect(this.configService.getOrThrow('MQTT_URL'), {
+      protocolVersion: 5,
+    });
     this.client.on('connect', async () => {
       this.logger.log('MQTT connect');
       try {
@@ -51,5 +54,26 @@ export class MqttService implements OnModuleInit, OnModuleDestroy {
 
   onModuleDestroy() {
     this.client.end();
+  }
+
+  publishNotification(
+    fromUserId: number,
+    toUserId: number,
+    id: number,
+    notification: Notification,
+  ) {
+    const [action, page] = String(notification).split(' ');
+    this.publish(
+      `notifications/${toUserId}/${page}/${id}/${action}/${fromUserId}`,
+    );
+  }
+
+  private publish(topic: string) {
+    this.client.publish(
+      `${this.configService.getOrThrow('MQTT_TOPIC')}/${topic}`,
+      new Date().toISOString(),
+      { properties: { messageExpiryInterval: 3 * 24 * 60 * 60 }, retain: true },
+    );
+    this.logger.debug(`Successfully published topic ${topic}`);
   }
 }
