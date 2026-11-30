@@ -5,6 +5,7 @@ import { Repository } from 'typeorm';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
+import { MqttService } from '../src/features/mqtt/mqtt.service';
 import { User } from '../src/features/users/user.entity';
 import { Tokens } from '../src/common/interfaces';
 import { hashData } from '../src/common/utils';
@@ -16,7 +17,10 @@ describe('App', () => {
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(MqttService)
+      .useValue({})
+      .compile();
     app = moduleFixture.createNestApplication();
     await app.init();
     const usersRepository = moduleFixture.get<Repository<User>>(
