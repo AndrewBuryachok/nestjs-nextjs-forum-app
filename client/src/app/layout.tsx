@@ -3,6 +3,7 @@ import { Box, Stack } from '@chakra-ui/react';
 import { Provider } from '@/components/ui/provider';
 import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider } from '@/providers/auth-provider';
+import { MqttProvider } from '@/providers/mqtt-provider';
 import { DialogProvider } from '@/providers/dialog-provider';
 import CustomHeader from '@/components/custom-header';
 import CustomContainer from '@/components/custom-container';
@@ -21,14 +22,16 @@ export default async function RootLayout(props: Props) {
         <NextIntlClientProvider>
           <Provider>
             <AuthProvider user={session && session.user}>
-              <DialogProvider>
-                <CustomHeader />
-                <Box as='main'>
-                  <CustomContainer>
-                    <Stack>{props.children}</Stack>
-                  </CustomContainer>
-                </Box>
-              </DialogProvider>
+              <MqttProvider>
+                <DialogProvider>
+                  <CustomHeader />
+                  <Box as='main'>
+                    <CustomContainer>
+                      <Stack>{props.children}</Stack>
+                    </CustomContainer>
+                  </Box>
+                </DialogProvider>
+              </MqttProvider>
             </AuthProvider>
             <Toaster />
           </Provider>

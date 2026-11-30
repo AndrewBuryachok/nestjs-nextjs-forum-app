@@ -31,6 +31,10 @@ export default function ViewUserForm(props: Props) {
         <Field.Label>{t('columns.registered')}</Field.Label>
         <DateInput date={props.user.createdAt} />
       </Field.Root>
+      <Field.Root>
+        <Field.Label>{t('columns.online')}</Field.Label>
+        <DateInput date={props.user.onlineAt} />
+      </Field.Root>
     </ViewForm>
   );
 }
