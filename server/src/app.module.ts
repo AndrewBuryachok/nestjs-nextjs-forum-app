@@ -2,6 +2,7 @@ import { Module, ValidationPipe } from '@nestjs/common';
 import { APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { MqttModule } from './features/mqtt/mqtt.module';
 import { AuthModule } from './features/auth/auth.module';
 import { UsersModule } from './features/users/users.module';
 import { AtGuard, RolesGuard } from './common/guards';
@@ -24,6 +25,7 @@ import { AtGuard, RolesGuard } from './common/guards';
         ssl: true,
       }),
     }),
+    MqttModule,
     AuthModule,
     UsersModule,
   ],
