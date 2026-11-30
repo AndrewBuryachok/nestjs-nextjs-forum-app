@@ -41,6 +41,12 @@ export class UsersService {
     return this.selectUsersQueryBuilder().getMany();
   }
 
+  selectOneUser(userId: number): Promise<User> {
+    return this.selectUsersQueryBuilder()
+      .where('user.id = :userId', { userId })
+      .getOneOrFail();
+  }
+
   async createUser(dto: CreateUserDto): Promise<User> {
     await this.throwIfNickAlreadyUsed(dto.nick);
     const user = await this.create(dto);

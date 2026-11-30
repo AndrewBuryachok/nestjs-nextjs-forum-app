@@ -43,6 +43,12 @@ export class UsersController {
     return this.usersService.selectAllUsers();
   }
 
+  @Public()
+  @Get(':userId/select')
+  selectOneUser(@Param() { userId }: UserIdDto): Promise<User> {
+    return this.usersService.selectOneUser(userId);
+  }
+
   @Patch('me/profile')
   editMyProfile(
     @MyId() myId: number,

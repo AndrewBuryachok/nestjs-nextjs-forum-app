@@ -101,6 +101,12 @@ describe('App', () => {
         .expect((res) => expect(res.body.length).toBeGreaterThan(0));
     });
 
+    it('GET /users/:userId/select', () => {
+      return request(app.getHttpServer())
+        .get(`/users/${user.user.id}/select`)
+        .expect((res) => expect(res.body.id).toBe(user.user.id));
+    });
+
     it('PATCH /users/me/profile', () => {
       return request(app.getHttpServer())
         .patch('/users/me/profile')
