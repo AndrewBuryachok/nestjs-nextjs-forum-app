@@ -6,6 +6,8 @@ import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Button, HStack, useDrawerContext } from '@chakra-ui/react';
 import { LuChevronDown, LuChevronRight, LuDot } from 'react-icons/lu';
+import { useMqttContext } from '@/providers/mqtt-provider';
+import NotificationsCount from './notifications-count';
 
 type Props = {
   page: string;
@@ -22,7 +24,17 @@ export default function NavbarLink(props: Props) {
 
   const { setOpen: setDrawerOpen } = useDrawerContext();
 
-  const closeDrawer = () => setDrawerOpen(false);
+  const { notifications, clearNotification } = useMqttContext();
+
+  const filterNotifications = (pages: string[]) =>
+    [...notifications.keys()].filter((key) =>
+      pages.find((page) => page === key.split('/')[1]),
+    );
+
+  const onClick = (page: string) => {
+    filterNotifications([page]).forEach(clearNotification);
+    setDrawerOpen(false);
+  };
 
   return props.links ? (
     <>
@@ -37,6 +49,11 @@ export default function NavbarLink(props: Props) {
         <HStack>
           {props.icon}
           {t(`pages.${props.page}`)}
+          <NotificationsCount
+            count={
+              filterNotifications(props.links.map((link) => link.page)).length
+            }
+          />
         </HStack>
         {open ? <LuChevronDown /> : <LuChevronRight />}
       </Button>
@@ -48,12 +65,15 @@ export default function NavbarLink(props: Props) {
             justifyContent='flex-start'
             size='xs'
             variant={link.page === page ? 'subtle' : 'ghost'}
-            onClick={closeDrawer}
+            onClick={() => onClick(link.page)}
           >
             <Link href={`/${link.page}${link.tab ?? ''}`}>
               <HStack>
                 <LuDot />
                 {t(`pages.${link.page}`)}
+                <NotificationsCount
+                  count={filterNotifications([link.page]).length}
+                />
               </HStack>
             </Link>
           </Button>
@@ -65,12 +85,15 @@ export default function NavbarLink(props: Props) {
       justifyContent='flex-start'
       size='xs'
       variant={props.page === page ? 'subtle' : 'ghost'}
-      onClick={closeDrawer}
+      onClick={() => onClick(props.page)}
     >
       <Link href={`/${props.page}`}>
         <HStack>
           {props.icon}
           {t(`pages.${props.page}`)}
+          <NotificationsCount
+            count={filterNotifications([props.page]).length}
+          />
         </HStack>
       </Link>
     </Button>
