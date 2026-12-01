@@ -20,6 +20,10 @@ export function getMyNotificationsTopic(userId: number) {
   return `${BASE_TOPIC}/notifications/${userId}/+/+/+/+`;
 }
 
+export function getMyUnnotificationsTopic(userId: number) {
+  return `${BASE_TOPIC}/unnotifications/${userId}/+/+/+/+`;
+}
+
 export function createClient(userId?: number) {
   const will = userId
     ? { topic: getMyUsersTopic(userId), payload: '', retain: true }
@@ -52,4 +56,12 @@ export function publishUser(
 
 export function publishNotification(client: mqtt.MqttClient, key: string) {
   publish(client, `${BASE_TOPIC}/notifications/${key}`, '');
+}
+
+export function publishUnnotification(client: mqtt.MqttClient, key: string) {
+  publish(
+    client,
+    `${BASE_TOPIC}/unnotifications/${key}`,
+    new Date().toISOString(),
+  );
 }
