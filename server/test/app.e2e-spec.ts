@@ -21,7 +21,11 @@ describe('App', () => {
       imports: [AppModule],
     })
       .overrideProvider(MqttService)
-      .useValue({ publishNotification: jest.fn() })
+      .useValue({
+        scheduleNotification: jest.fn(),
+        unscheduleNotification: jest.fn(),
+        publishNotification: jest.fn(),
+      })
       .compile();
     app = moduleFixture.createNestApplication();
     await app.init();
