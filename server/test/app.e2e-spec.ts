@@ -25,6 +25,7 @@ describe('App', () => {
         scheduleNotification: jest.fn(),
         unscheduleNotification: jest.fn(),
         publishNotification: jest.fn(),
+        unpublishNotification: jest.fn(),
       })
       .compile();
     app = moduleFixture.createNestApplication();
