@@ -111,6 +111,18 @@ export class MqttService implements OnModuleInit, OnModuleDestroy {
     );
   }
 
+  unpublishNotification(
+    fromUserId: number,
+    toUserId: number,
+    id: number,
+    notification: Notification,
+  ) {
+    const [action, page] = String(notification).split(' ');
+    this.unpublish(
+      `notifications/${toUserId}/${page}/${id}/${action}/${fromUserId}`,
+    );
+  }
+
   private publish(topic: string) {
     this.client.publish(
       `${this.configService.getOrThrow('MQTT_TOPIC')}/${topic}`,
@@ -118,5 +130,14 @@ export class MqttService implements OnModuleInit, OnModuleDestroy {
       { properties: { messageExpiryInterval: 3 * 24 * 60 * 60 }, retain: true },
     );
     this.logger.debug(`Successfully published topic ${topic}`);
+  }
+
+  private unpublish(topic: string) {
+    this.client.publish(
+      `${this.configService.getOrThrow('MQTT_TOPIC')}/${topic}`,
+      '',
+      { retain: true },
+    );
+    this.logger.debug(`Successfully unpublished topic ${topic}`);
   }
 }
