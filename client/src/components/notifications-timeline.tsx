@@ -21,16 +21,20 @@ import CustomText from './custom-text';
 import { parseNotification } from '@/lib/notifications';
 import { parseDate, parseTime } from '@/lib/date';
 
-export default function NotificationsTimeline() {
+type Props = {
+  notifications: Map<string, string>;
+};
+
+export default function NotificationsTimeline(props: Props) {
   const t = useTranslations();
 
   const { setOpen: setDrawerOpen } = useDrawerContext();
 
   const closeDrawer = () => setDrawerOpen(false);
 
-  const { loading, notifications, clearNotification } = useMqttContext();
+  const { loading, clearNotification } = useMqttContext();
 
-  const clearAll = () => notifications.keys().forEach(clearNotification);
+  const clearAll = () => props.notifications.keys().forEach(clearNotification);
 
   if (loading) {
     return (
@@ -53,11 +57,11 @@ export default function NotificationsTimeline() {
     );
   }
 
-  if (!notifications.size) {
+  if (!props.notifications.size) {
     return <CustomEmptyState page='notifications' />;
   }
 
-  const parsedNotifications = [...notifications.entries()]
+  const parsedNotifications = [...props.notifications]
     .map(([key, date]) => parseNotification(key, date))
     .toSorted((a, b) => b.date.getTime() - a.date.getTime());
 
