@@ -1,0 +1,40 @@
+import {
+  IsInt,
+  IsNotEmpty,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
+import {
+  PLACE_X_MAX,
+  PLACE_X_MIN,
+  PLACE_Y_MAX,
+  PLACE_Y_MIN,
+} from '../../common/constants';
+
+export class CreatePlaceDto {
+  @IsNotEmpty()
+  @IsString()
+  @MaxLength(16)
+  name: string;
+
+  @IsNotEmpty()
+  @IsInt()
+  @Min(PLACE_X_MIN)
+  @Max(PLACE_X_MAX)
+  x: number;
+
+  @IsNotEmpty()
+  @IsInt()
+  @Min(PLACE_Y_MIN)
+  @Max(PLACE_Y_MAX)
+  y: number;
+}
+
+export class CreatePlaceWithUserDto extends CreatePlaceDto {
+  @IsNotEmpty()
+  @IsInt()
+  @Min(1)
+  userId: number;
+}
