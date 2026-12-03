@@ -14,6 +14,7 @@ import { useDialogContext } from '@/providers/dialog-provider';
 type Props = {
   actions: {
     button?: true;
+    danger?: true;
     green?: true;
     red?: true;
     disabled?: boolean;
@@ -73,6 +74,8 @@ export default function CustomActions(props: Props) {
                 <Menu.Item
                   key={item.action}
                   value={item.action}
+                  color={item.danger && 'fg.error'}
+                  _hover={item.danger && { bg: 'bg.error', color: 'fg.error' }}
                   disabled={item.disabled}
                   onSelect={item.onClick}
                 >
