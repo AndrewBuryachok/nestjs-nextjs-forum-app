@@ -9,7 +9,9 @@ import {
   Portal,
 } from '@chakra-ui/react';
 import { LuEllipsis } from 'react-icons/lu';
+import { useAuthContext } from '@/providers/auth-provider';
 import { useDialogContext } from '@/providers/dialog-provider';
+import AuthForm from '@/features/auth/forms/auth-form';
 
 type Props = {
   actions: {
@@ -18,6 +20,7 @@ type Props = {
     green?: true;
     red?: true;
     disabled?: boolean;
+    userId?: number;
     action: string;
     dialog: string;
     icon: React.ReactNode;
@@ -27,6 +30,8 @@ type Props = {
 
 export default function CustomActions(props: Props) {
   const t = useTranslations();
+
+  const { user } = useAuthContext();
 
   const { openDialog } = useDialogContext();
 
@@ -39,9 +44,17 @@ export default function CustomActions(props: Props) {
     body: React.ReactNode,
   ) => openDialog({ title: actionToTitle(action, dialog), body });
 
+  const openAuthDialog = () =>
+    openDialog({ title: t('dialogs.login'), body: <AuthForm /> });
+
   const actions = props.actions.map((action) => ({
     ...action,
-    onClick: () => openActionDialog(action.action, action.dialog, action.body),
+    disabled:
+      action.disabled || (!!action.userId && action.userId !== user?.id),
+    onClick:
+      user || action.action === 'view'
+        ? () => openActionDialog(action.action, action.dialog, action.body)
+        : openAuthDialog,
   }));
 
   const buttons = actions.filter((action) => action.button);
