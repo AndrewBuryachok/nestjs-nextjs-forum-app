@@ -20,6 +20,7 @@ type Props = {
     green?: true;
     red?: true;
     disabled?: boolean;
+    number?: number;
     userId?: number;
     action: string;
     dialog: string;
@@ -65,13 +66,13 @@ export default function CustomActions(props: Props) {
     <ButtonGroup size='2xs' variant='ghost'>
       {buttons.map((button) => (
         <Button
-          key={button.action}
+          key={button.number === undefined ? button.action : button.dialog}
           colorPalette={button.green ? 'green' : button.red ? 'red' : undefined}
           disabled={button.disabled}
           onClick={button.onClick}
         >
           {button.icon}
-          {t(`actions.${button.action}`)}
+          {button.number ?? t(`actions.${button.action}`)}
         </Button>
       ))}
       <Menu.Root positioning={{ placement: 'bottom-end' }}>
