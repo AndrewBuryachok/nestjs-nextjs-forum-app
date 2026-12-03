@@ -1,12 +1,21 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { IconButton, Menu, Portal } from '@chakra-ui/react';
+import {
+  Button,
+  ButtonGroup,
+  IconButton,
+  Menu,
+  Portal,
+} from '@chakra-ui/react';
 import { LuEllipsis } from 'react-icons/lu';
 import { useDialogContext } from '@/providers/dialog-provider';
 
 type Props = {
   actions: {
+    button?: true;
+    green?: true;
+    red?: true;
     disabled?: boolean;
     action: string;
     dialog: string;
@@ -29,32 +38,52 @@ export default function CustomActions(props: Props) {
     body: React.ReactNode,
   ) => openDialog({ title: actionToTitle(action, dialog), body });
 
+  const actions = props.actions.map((action) => ({
+    ...action,
+    onClick: () => openActionDialog(action.action, action.dialog, action.body),
+  }));
+
+  const buttons = actions.filter((action) => action.button);
+
+  const items = actions.filter((action) => !action.button);
+
   return (
-    <Menu.Root positioning={{ placement: 'bottom-end' }}>
-      <Menu.Trigger asChild focusRing='none'>
-        <IconButton size='2xs' variant='ghost'>
-          <LuEllipsis />
-        </IconButton>
-      </Menu.Trigger>
-      <Portal>
-        <Menu.Positioner>
-          <Menu.Content>
-            {props.actions.map((action) => (
-              <Menu.Item
-                key={action.action}
-                value={action.action}
-                disabled={action.disabled}
-                onSelect={() =>
-                  openActionDialog(action.action, action.dialog, action.body)
-                }
-              >
-                {action.icon}
-                {actionToTitle(action.action, action.dialog)}
-              </Menu.Item>
-            ))}
-          </Menu.Content>
-        </Menu.Positioner>
-      </Portal>
-    </Menu.Root>
+    <ButtonGroup size='2xs' variant='ghost'>
+      {buttons.map((button) => (
+        <Button
+          key={button.action}
+          colorPalette={button.green ? 'green' : button.red ? 'red' : undefined}
+          disabled={button.disabled}
+          onClick={button.onClick}
+        >
+          {button.icon}
+          {t(`actions.${button.action}`)}
+        </Button>
+      ))}
+      <Menu.Root positioning={{ placement: 'bottom-end' }}>
+        <Menu.Trigger asChild focusRing='none'>
+          <IconButton>
+            <LuEllipsis />
+          </IconButton>
+        </Menu.Trigger>
+        <Portal>
+          <Menu.Positioner>
+            <Menu.Content>
+              {items.map((item) => (
+                <Menu.Item
+                  key={item.action}
+                  value={item.action}
+                  disabled={item.disabled}
+                  onSelect={item.onClick}
+                >
+                  {item.icon}
+                  {actionToTitle(item.action, item.dialog)}
+                </Menu.Item>
+              ))}
+            </Menu.Content>
+          </Menu.Positioner>
+        </Portal>
+      </Menu.Root>
+    </ButtonGroup>
   );
 }
