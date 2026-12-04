@@ -1,4 +1,5 @@
-export const NOTIFICATION_TABS_MAP = {} as Record<
-  string,
-  Record<string, string>
->;
+export const NOTIFICATION_TABS_MAP = {
+  towns: {
+    create: 'main',
+  },
+} as Record<string, Record<string, string>>;
