@@ -1,1 +1,3 @@
-export enum Notification {}
+export enum Notification {
+  CREATE_TOWN = 'create towns',
+}

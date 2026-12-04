@@ -164,6 +164,22 @@ describe('App', () => {
   });
 
   describe('Towns', () => {
+    it('POST /towns', () => {
+      return request(app.getHttpServer())
+        .post('/towns')
+        .set('Authorization', `Bearer ${admin.access}`)
+        .send({ name: 'Town', x: 0, y: 0 })
+        .expect(201);
+    });
+
+    it('POST /towns/all', () => {
+      return request(app.getHttpServer())
+        .post('/towns/all')
+        .set('Authorization', `Bearer ${admin.access}`)
+        .send({ userId: user.user.id, name: 'Town', x: 0, y: 0 })
+        .expect(201);
+    });
+
     it('GET /towns', () => {
       return request(app.getHttpServer())
         .get('/towns')
