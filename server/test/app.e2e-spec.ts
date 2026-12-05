@@ -232,4 +232,20 @@ describe('App', () => {
         .expect(200);
     });
   });
+
+  describe('Cards', () => {
+    it('GET /cards/my', () => {
+      return request(app.getHttpServer())
+        .get('/cards/my')
+        .set('Authorization', `Bearer ${user.access}`)
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+    });
+
+    it('GET /cards/all', () => {
+      return request(app.getHttpServer())
+        .get('/cards/all')
+        .set('Authorization', `Bearer ${admin.access}`)
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+    });
+  });
 });
