@@ -1,9 +1,14 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, Repository, SelectQueryBuilder } from 'typeorm';
 import { Card } from './card.entity';
 import { UsersService } from '../users/users.service';
-import { CreateCardWithUserDto } from './card.dto';
+import { CreateCardWithUserDto, EditCardDto } from './card.dto';
 import { CardError } from './card-errors.enum';
 import { Request, Response } from '../../common/interfaces';
 
@@ -33,6 +38,44 @@ export class CardsService {
     await this.create(dto);
   }
 
+  async editMyCard(
+    myId: number,
+    cardId: number,
+    dto: EditCardDto,
+  ): Promise<void> {
+    const card = await this.throwIfNotCardOwner(cardId, myId);
+    await this.editCard(card, dto);
+  }
+
+  async editUserCard(cardId: number, dto: EditCardDto): Promise<void> {
+    const card = await this.throwIfCardNotFound(cardId);
+    await this.editCard(card, dto);
+  }
+
+  private async editCard(card: Card, dto: EditCardDto): Promise<void> {
+    await this.edit(card.id, dto);
+  }
+
+  async throwIfCardNotFound(cardId: number): Promise<Card> {
+    const card = await this.findCardById(cardId);
+    if (!card) {
+      throw new NotFoundException(CardError.NOT_FOUND);
+    }
+    return card;
+  }
+
+  async throwIfNotCardOwner(cardId: number, userId: number): Promise<Card> {
+    const card = await this.throwIfCardNotFound(cardId);
+    if (card.userId !== userId) {
+      throw new ForbiddenException(CardError.NOT_OWNER);
+    }
+    return card;
+  }
+
+  private findCardById(id: number): Promise<Card | null> {
+    return this.cardsRepository.findOneBy({ id });
+  }
+
   private async create(dto: CreateCardWithUserDto): Promise<Card> {
     try {
       const card = this.cardsRepository.create({
@@ -43,6 +86,14 @@ export class CardsService {
       return card;
     } catch (error) {
       throw new InternalServerErrorException(CardError.CREATE_FAILED);
+    }
+  }
+
+  private async edit(id: number, dto: EditCardDto): Promise<void> {
+    try {
+      await this.cardsRepository.update({ id }, { name: dto.name });
+    } catch (error) {
+      throw new InternalServerErrorException(CardError.EDIT_FAILED);
     }
   }
 

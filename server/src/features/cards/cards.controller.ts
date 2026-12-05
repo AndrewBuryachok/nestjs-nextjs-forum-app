@@ -1,7 +1,20 @@
-import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { CardsService } from './cards.service';
 import { Card } from './card.entity';
-import { CreateCardDto, CreateCardWithUserDto } from './card.dto';
+import {
+  CardIdDto,
+  CreateCardDto,
+  CreateCardWithUserDto,
+  EditCardDto,
+} from './card.dto';
 import { MyId, Roles } from '../../common/decorators';
 import { Request, Response } from '../../common/interfaces';
 import { Role } from '../../common/enums';
@@ -36,5 +49,23 @@ export class CardsController {
   @Post('all')
   createUserCard(@Body() dto: CreateCardWithUserDto): Promise<void> {
     return this.cardsService.createCard(dto);
+  }
+
+  @Patch(':cardId')
+  editMyCard(
+    @MyId() myId: number,
+    @Param() { cardId }: CardIdDto,
+    @Body() dto: EditCardDto,
+  ): Promise<void> {
+    return this.cardsService.editMyCard(myId, cardId, dto);
+  }
+
+  @Roles([Role.ADMIN])
+  @Patch('all/:cardId')
+  editUserCard(
+    @Param() { cardId }: CardIdDto,
+    @Body() dto: EditCardDto,
+  ): Promise<void> {
+    return this.cardsService.editUserCard(cardId, dto);
   }
 }
