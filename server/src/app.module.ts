@@ -10,6 +10,7 @@ import { MqttModule } from './features/mqtt/mqtt.module';
 import { AuthModule } from './features/auth/auth.module';
 import { UsersModule } from './features/users/users.module';
 import { TownsModule } from './features/towns/towns.module';
+import { CardsModule } from './features/cards/cards.module';
 import { AtGuard, RolesGuard } from './common/guards';
 
 @Module({
@@ -42,6 +43,7 @@ import { AtGuard, RolesGuard } from './common/guards';
     AuthModule,
     UsersModule,
     TownsModule,
+    CardsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: AtGuard },

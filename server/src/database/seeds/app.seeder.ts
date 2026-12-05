@@ -3,6 +3,7 @@ import { Seeder, SeederFactoryManager } from 'typeorm-extension';
 import { faker } from '@faker-js/faker';
 import { User } from '../../features/users/user.entity';
 import { Town } from '../../features/towns/town.entity';
+import { Card } from '../../features/cards/card.entity';
 
 export default class AppSeeder implements Seeder {
   public async run(
@@ -26,7 +27,16 @@ export default class AppSeeder implements Seeder {
       const town = await townFactory.make({ id, user });
       towns.push(town);
     }
+    const cardFactory = factoryManager.get(Card);
+    const cards: Card[] = [];
+    for (let i = 0; i < 40; i++) {
+      const id = i + 1;
+      const user = faker.helpers.arrayElement(users);
+      const card = await cardFactory.make({ id, user });
+      cards.push(card);
+    }
     await dataSource.getRepository(User).save(users);
     await dataSource.getRepository(Town).save(towns);
+    await dataSource.getRepository(Card).save(cards);
   }
 }
