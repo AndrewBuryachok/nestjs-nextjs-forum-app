@@ -1,6 +1,10 @@
 import { Role } from '@/constants/roles';
 
 export const PAGE_TABS_MAP = {
+  cards: {
+    my: {},
+    all: { roles: [Role.ADMIN] },
+  },
   towns: {
     main: { public: true },
     my: {},

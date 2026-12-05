@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import { LuBellOff, LuBuilding, LuUsers } from 'react-icons/lu';
+import { LuBellOff, LuBuilding, LuCreditCard, LuUsers } from 'react-icons/lu';
 import { PAGE_TABS_MAP } from '@/config/navigation';
 import { EmptyState } from './ui/empty-state';
 
@@ -11,6 +11,7 @@ export default function CustomEmptyState(props: Props) {
   const t = useTranslations();
 
   const icon = {
+    cards: <LuCreditCard />,
     notifications: <LuBellOff />,
     towns: <LuBuilding />,
     users: <LuUsers />,
