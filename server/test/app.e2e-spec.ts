@@ -46,6 +46,7 @@ describe('App', () => {
 
   let admin: Tokens;
   let user: Tokens;
+  let towns: number[];
 
   describe('Auth', () => {
     it('POST /auth/login', () => {
@@ -183,7 +184,8 @@ describe('App', () => {
     it('GET /towns', () => {
       return request(app.getHttpServer())
         .get('/towns')
-        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0))
+        .then((res) => (towns = res.body.data.map((town) => town.id)));
     });
 
     it('GET /towns/my', () => {
@@ -198,6 +200,36 @@ describe('App', () => {
         .get('/towns/all')
         .set('Authorization', `Bearer ${admin.access}`)
         .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+    });
+
+    it('PATCH /towns/:townId', () => {
+      return request(app.getHttpServer())
+        .patch(`/towns/${towns[0]}`)
+        .set('Authorization', `Bearer ${user.access}`)
+        .send({ name: 'Town', x: 0, y: 0 })
+        .expect(200);
+    });
+
+    it('PATCH /towns/all/:townId', () => {
+      return request(app.getHttpServer())
+        .patch(`/towns/all/${towns[1]}`)
+        .set('Authorization', `Bearer ${admin.access}`)
+        .send({ name: 'Town', x: 0, y: 0 })
+        .expect(200);
+    });
+
+    it('DELETE /towns/:townId', () => {
+      return request(app.getHttpServer())
+        .delete(`/towns/${towns[0]}`)
+        .set('Authorization', `Bearer ${user.access}`)
+        .expect(200);
+    });
+
+    it('DELETE /towns/all/:townId', () => {
+      return request(app.getHttpServer())
+        .delete(`/towns/all/${towns[1]}`)
+        .set('Authorization', `Bearer ${admin.access}`)
+        .expect(200);
     });
   });
 });
