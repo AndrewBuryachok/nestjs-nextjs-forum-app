@@ -47,6 +47,7 @@ describe('App', () => {
   let admin: Tokens;
   let user: Tokens;
   let towns: number[];
+  let cards: number[];
 
   describe('Auth', () => {
     it('POST /auth/login', () => {
@@ -254,7 +255,8 @@ describe('App', () => {
       return request(app.getHttpServer())
         .get('/cards/my')
         .set('Authorization', `Bearer ${user.access}`)
-        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0))
+        .then((res) => (cards = res.body.data.map((card) => card.id)));
     });
 
     it('GET /cards/all', () => {
@@ -262,6 +264,22 @@ describe('App', () => {
         .get('/cards/all')
         .set('Authorization', `Bearer ${admin.access}`)
         .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+    });
+
+    it('PATCH /cards/:cardId', () => {
+      return request(app.getHttpServer())
+        .patch(`/cards/${cards[0]}`)
+        .set('Authorization', `Bearer ${user.access}`)
+        .send({ name: 'Card' })
+        .expect(200);
+    });
+
+    it('PATCH /cards/all/:cardId', () => {
+      return request(app.getHttpServer())
+        .patch(`/cards/all/${cards[1]}`)
+        .set('Authorization', `Bearer ${admin.access}`)
+        .send({ name: 'Card' })
+        .expect(200);
     });
   });
 });
