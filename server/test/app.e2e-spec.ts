@@ -234,6 +234,22 @@ describe('App', () => {
   });
 
   describe('Cards', () => {
+    it('POST /cards', () => {
+      return request(app.getHttpServer())
+        .post('/cards')
+        .set('Authorization', `Bearer ${user.access}`)
+        .send({ name: 'Card' })
+        .expect(201);
+    });
+
+    it('POST /cards/all', () => {
+      return request(app.getHttpServer())
+        .post('/cards/all')
+        .set('Authorization', `Bearer ${admin.access}`)
+        .send({ userId: user.user.id, name: 'Card' })
+        .expect(201);
+    });
+
     it('GET /cards/my', () => {
       return request(app.getHttpServer())
         .get('/cards/my')
