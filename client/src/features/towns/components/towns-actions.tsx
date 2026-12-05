@@ -1,6 +1,14 @@
 import { PAGE_TABS_MAP } from '@/config/navigation';
 import { Town } from '../types';
 import { viewTownAction } from '../actions/view-town-action';
+import {
+  editMyTownAction,
+  editUserTownAction,
+} from '../actions/edit-town-action';
+import {
+  deleteMyTownAction,
+  deleteUserTownAction,
+} from '../actions/delete-town-action';
 import CustomActions from '@/components/custom-actions';
 
 type Props = {
@@ -11,8 +19,8 @@ type Props = {
 export default function TownsActions(props: Props) {
   const actions = {
     main: [],
-    my: [],
-    all: [],
+    my: [editMyTownAction, deleteMyTownAction],
+    all: [editUserTownAction, deleteUserTownAction],
   }[props.tab];
 
   return (
