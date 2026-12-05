@@ -1,6 +1,10 @@
 import { PAGE_TABS_MAP } from '@/config/navigation';
 import { Card } from '../types';
 import { viewCardAction } from '../actions/view-card-action';
+import {
+  editMyCardAction,
+  editUserCardAction,
+} from '../actions/edit-card-action';
 import CustomActions from '@/components/custom-actions';
 
 type Props = {
@@ -10,8 +14,8 @@ type Props = {
 
 export default function CardsActions(props: Props) {
   const actions = {
-    my: [],
-    all: [],
+    my: [editMyCardAction],
+    all: [editUserCardAction],
   }[props.tab];
 
   return (
