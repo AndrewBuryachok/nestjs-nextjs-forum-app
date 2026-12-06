@@ -1,9 +1,12 @@
 import { BaseUser } from '../users/types';
 
-export interface Card {
+export interface BaseCard {
   id: number;
-  user: BaseUser;
   name: string;
+}
+
+export interface Card extends BaseCard {
+  user: BaseUser;
   balance: number;
   createdAt: string;
   users: number;
