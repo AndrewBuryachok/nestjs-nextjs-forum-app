@@ -3,6 +3,14 @@ import { Card } from '../types';
 import { viewCardAction } from '../actions/view-card-action';
 import { viewCardUsersAction } from '../actions/view-card-users-action';
 import {
+  addMyCardUserAction,
+  addUserCardUserAction,
+} from '../actions/add-card-user-action';
+import {
+  removeMyCardUserAction,
+  removeUserCardUserAction,
+} from '../actions/remove-card-user-action';
+import {
   editMyCardAction,
   editUserCardAction,
 } from '../actions/edit-card-action';
@@ -15,8 +23,8 @@ type Props = {
 
 export default function CardsActions(props: Props) {
   const actions = {
-    my: [editMyCardAction],
-    all: [editUserCardAction],
+    my: [addMyCardUserAction, removeMyCardUserAction, editMyCardAction],
+    all: [addUserCardUserAction, removeUserCardUserAction, editUserCardAction],
   }[props.tab];
 
   return (
