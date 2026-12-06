@@ -4,9 +4,11 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { User } from '../users/user.entity';
+import { CardUser } from './card-user.entity';
 
 @Entity('cards')
 export class Card {
@@ -28,4 +30,7 @@ export class Card {
 
   @CreateDateColumn({ type: 'timestamptz', name: 'created_at' })
   createdAt: Date;
+
+  @OneToMany(() => CardUser, (cardUser) => cardUser.card)
+  cardUsers: CardUser[];
 }

@@ -266,6 +266,12 @@ describe('App', () => {
         .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
     });
 
+    it('GET /cards/:cardId/users', () => {
+      return request(app.getHttpServer())
+        .get(`/cards/${cards[0]}/users`)
+        .expect((res) => expect(res.body.length).toBeGreaterThan(0));
+    });
+
     it('PATCH /cards/:cardId', () => {
       return request(app.getHttpServer())
         .patch(`/cards/${cards[0]}`)

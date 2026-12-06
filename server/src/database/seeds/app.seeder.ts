@@ -4,6 +4,7 @@ import { faker } from '@faker-js/faker';
 import { User } from '../../features/users/user.entity';
 import { Town } from '../../features/towns/town.entity';
 import { Card } from '../../features/cards/card.entity';
+import { CardUser } from '../../features/cards/card-user.entity';
 
 export default class AppSeeder implements Seeder {
   public async run(
@@ -35,8 +36,21 @@ export default class AppSeeder implements Seeder {
       const card = await cardFactory.make({ id, user });
       cards.push(card);
     }
+    const cardUserFactory = factoryManager.get(CardUser);
+    const cardsUsers: CardUser[] = [];
+    for (const card of cards) {
+      const cardUsers = faker.helpers.arrayElements(
+        users.filter((user) => user.id !== card.user.id),
+        { min: 0, max: 4 },
+      );
+      for (const user of [card.user, ...cardUsers]) {
+        const cardUser = await cardUserFactory.make({ card, user });
+        cardsUsers.push(cardUser);
+      }
+    }
     await dataSource.getRepository(User).save(users);
     await dataSource.getRepository(Town).save(towns);
     await dataSource.getRepository(Card).save(cards);
+    await dataSource.getRepository(CardUser).save(cardsUsers);
   }
 }
