@@ -6,4 +6,5 @@ export interface Card {
   name: string;
   balance: number;
   createdAt: string;
+  users: number;
 }

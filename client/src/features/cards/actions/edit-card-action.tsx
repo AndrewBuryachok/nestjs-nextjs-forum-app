@@ -3,6 +3,7 @@ import { Card } from '../types';
 import EditCardForm from '../forms/edit-card-form';
 
 export const editCardFactory = (card: Card, isAll: boolean) => ({
+  userId: isAll ? 0 : card.user.id,
   action: 'edit',
   dialog: 'card',
   icon: <LuPencil />,
