@@ -1,6 +1,7 @@
 import { PAGE_TABS_MAP } from '@/config/navigation';
 import { Card } from '../types';
 import { viewCardAction } from '../actions/view-card-action';
+import { viewCardUsersAction } from '../actions/view-card-users-action';
 import {
   editMyCardAction,
   editUserCardAction,
@@ -20,7 +21,9 @@ export default function CardsActions(props: Props) {
 
   return (
     <CustomActions
-      actions={[viewCardAction, ...actions].map((action) => action(props.card))}
+      actions={[viewCardAction, viewCardUsersAction, ...actions].map((action) =>
+        action(props.card),
+      )}
     />
   );
 }
