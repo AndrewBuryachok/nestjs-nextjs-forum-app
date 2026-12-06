@@ -326,4 +326,20 @@ describe('App', () => {
         .expect(200);
     });
   });
+
+  describe('Transactions', () => {
+    it('GET /transactions/my', () => {
+      return request(app.getHttpServer())
+        .get('/transactions/my')
+        .set('Authorization', `Bearer ${user.access}`)
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+    });
+
+    it('GET /transactions/all', () => {
+      return request(app.getHttpServer())
+        .get('/transactions/all')
+        .set('Authorization', `Bearer ${admin.access}`)
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+    });
+  });
 });

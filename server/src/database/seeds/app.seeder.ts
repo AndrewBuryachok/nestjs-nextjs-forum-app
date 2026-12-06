@@ -5,6 +5,8 @@ import { User } from '../../features/users/user.entity';
 import { Town } from '../../features/towns/town.entity';
 import { Card } from '../../features/cards/card.entity';
 import { CardUser } from '../../features/cards/card-user.entity';
+import { Transaction } from '../../features/transactions/transaction.entity';
+import { TransactionType } from '../../common/enums';
 
 export default class AppSeeder implements Seeder {
   public async run(
@@ -48,9 +50,71 @@ export default class AppSeeder implements Seeder {
         cardsUsers.push(cardUser);
       }
     }
+    const randomUserOf = (card: Card) =>
+      faker.helpers.arrayElement(
+        cardsUsers.filter((cardUser) => cardUser.card.id === card.id),
+      ).user;
+    const transactionFactory = factoryManager.get(Transaction);
+    const transactions: Transaction[] = [];
+    for (let i = 0; i < 70; i++) {
+      const bankerUser = faker.helpers.arrayElement(users);
+      const sum = faker.number.int({ min: 1, max: 100 });
+      const receiverCard = faker.helpers.arrayElement(cards);
+      receiverCard.balance += sum;
+      const receiverUser = randomUserOf(receiverCard);
+      const transaction = await transactionFactory.make({
+        bankerUser,
+        receiverUser,
+        receiverCard,
+        type: TransactionType.DEPOSIT,
+        sum,
+        description: '',
+      });
+      transactions.push(transaction);
+    }
+    for (let i = 0; i < 10; i++) {
+      const bankerUser = faker.helpers.arrayElement(users);
+      const sum = faker.number.int({ min: 1, max: 100 });
+      const senderCard = faker.helpers.arrayElement(
+        cards.filter((card) => card.balance >= sum),
+      );
+      senderCard.balance -= sum;
+      const senderUser = randomUserOf(senderCard);
+      const transaction = await transactionFactory.make({
+        bankerUser,
+        senderUser,
+        senderCard,
+        type: TransactionType.WITHDRAW,
+        sum,
+        description: '',
+      });
+      transactions.push(transaction);
+    }
+    for (let i = 0; i < 40; i++) {
+      const sum = faker.number.int({ min: 1, max: 100 });
+      const senderCard = faker.helpers.arrayElement(
+        cards.filter((card) => card.balance >= sum),
+      );
+      const receiverCard = faker.helpers.arrayElement(cards);
+      senderCard.balance -= sum;
+      receiverCard.balance += sum;
+      const senderUser = randomUserOf(senderCard);
+      const receiverUser = randomUserOf(receiverCard);
+      const transfer = await transactionFactory.make({
+        senderUser,
+        senderCard,
+        receiverUser,
+        receiverCard,
+        type: TransactionType.TRANSFER,
+        sum,
+        description: faker.lorem.words(2),
+      });
+      transactions.push(transfer);
+    }
     await dataSource.getRepository(User).save(users);
     await dataSource.getRepository(Town).save(towns);
     await dataSource.getRepository(Card).save(cards);
     await dataSource.getRepository(CardUser).save(cardsUsers);
+    await dataSource.getRepository(Transaction).save(transactions);
   }
 }

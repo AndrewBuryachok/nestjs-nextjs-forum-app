@@ -165,6 +165,11 @@ export class CardsService {
     return card;
   }
 
+  async findIdsByUser(userId: number): Promise<Set<number>> {
+    const cardUsers = await this.cardsUsersRepository.findBy({ userId });
+    return new Set(cardUsers.map((cardUser) => cardUser.cardId));
+  }
+
   private findCardById(id: number): Promise<Card | null> {
     return this.cardsRepository.findOneBy({ id });
   }

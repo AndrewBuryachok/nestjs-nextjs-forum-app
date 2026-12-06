@@ -11,6 +11,7 @@ import { AuthModule } from './features/auth/auth.module';
 import { UsersModule } from './features/users/users.module';
 import { TownsModule } from './features/towns/towns.module';
 import { CardsModule } from './features/cards/cards.module';
+import { TransactionsModule } from './features/transactions/transactions.module';
 import { AtGuard, RolesGuard } from './common/guards';
 
 @Module({
@@ -44,6 +45,7 @@ import { AtGuard, RolesGuard } from './common/guards';
     UsersModule,
     TownsModule,
     CardsModule,
+    TransactionsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: AtGuard },
