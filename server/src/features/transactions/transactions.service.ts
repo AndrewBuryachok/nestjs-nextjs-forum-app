@@ -1,0 +1,101 @@
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Brackets, Repository, SelectQueryBuilder } from 'typeorm';
+import { Transaction } from './transaction.entity';
+import { CardsService } from '../cards/cards.service';
+import { Request, Response } from '../../common/interfaces';
+
+@Injectable()
+export class TransactionsService {
+  constructor(
+    @InjectRepository(Transaction)
+    private transactionsRepository: Repository<Transaction>,
+    private cardsService: CardsService,
+  ) {}
+
+  async getMyTransactions(
+    myId: number,
+    req: Request,
+  ): Promise<Response<Transaction>> {
+    const [data, total] = await this.getTransactionsQueryBuilder(req)
+      .leftJoin('senderCard.cardUsers', 'senderCardUsers')
+      .leftJoin('receiverCard.cardUsers', 'receiverCardUsers')
+      .andWhere(
+        new Brackets((qb) =>
+          qb
+            .where('senderCardUsers.userId = :myId')
+            .orWhere('receiverCardUsers.userId = :myId'),
+        ),
+        { myId },
+      )
+      .getManyAndCount();
+    return { data: await this.withIsFromAndIsTo(data, myId), total };
+  }
+
+  async getAllTransactions(req: Request): Promise<Response<Transaction>> {
+    const [data, total] =
+      await this.getTransactionsQueryBuilder(req).getManyAndCount();
+    return { data, total };
+  }
+
+  private async withIsFromAndIsTo(
+    transactions: Transaction[],
+    userId: number,
+  ): Promise<Transaction[]> {
+    const cards = await this.cardsService.findIdsByUser(userId);
+    for (const transaction of transactions) {
+      transaction.isFrom =
+        !!transaction.senderCard && cards.has(transaction.senderCard.id);
+      transaction.isTo =
+        !!transaction.receiverCard && cards.has(transaction.receiverCard.id);
+    }
+    return transactions;
+  }
+
+  private getTransactionsQueryBuilder(
+    req: Request,
+  ): SelectQueryBuilder<Transaction> {
+    return this.transactionsRepository
+      .createQueryBuilder('transaction')
+      .select([
+        'transaction.id',
+        'transaction.type',
+        'transaction.sum',
+        'transaction.description',
+        'transaction.createdAt',
+      ])
+      .leftJoin('transaction.bankerUser', 'bankerUser')
+      .addSelect(['bankerUser.id', 'bankerUser.nick', 'bankerUser.avatar'])
+      .leftJoin('transaction.senderUser', 'senderUser')
+      .addSelect(['senderUser.id', 'senderUser.nick', 'senderUser.avatar'])
+      .leftJoin('transaction.senderCard', 'senderCard')
+      .addSelect(['senderCard.id', 'senderCard.name'])
+      .leftJoin('transaction.receiverUser', 'receiverUser')
+      .addSelect([
+        'receiverUser.id',
+        'receiverUser.nick',
+        'receiverUser.avatar',
+      ])
+      .leftJoin('transaction.receiverCard', 'receiverCard')
+      .addSelect(['receiverCard.id', 'receiverCard.name'])
+      .where(
+        new Brackets(
+          (qb) => req.id && qb.where('transaction.id = :id', { id: req.id }),
+        ),
+      )
+      .andWhere(
+        new Brackets(
+          (qb) =>
+            req.user &&
+            qb
+              .where('transaction.bankerUserId = :userId')
+              .orWhere('transaction.senderUserId = :userId')
+              .orWhere('transaction.receiverUserId = :userId'),
+        ),
+        { userId: req.user },
+      )
+      .orderBy('transaction.id', 'DESC')
+      .skip(req.skip)
+      .take(req.take);
+  }
+}
