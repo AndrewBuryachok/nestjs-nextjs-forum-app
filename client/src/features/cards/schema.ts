@@ -12,6 +12,13 @@ export const createCardWithUserSchema = createCardSchema.extend({
 
 export type CreateCardWithUserType = z.infer<typeof createCardWithUserSchema>;
 
+export const updateCardUserSchema = z.object({
+  cardId: z.number().int().min(1),
+  userId: z.number().int().min(1),
+});
+
+export type UpdateCardUserType = z.infer<typeof updateCardUserSchema>;
+
 export const editCardSchema = z.object({
   cardId: z.number().int().min(1),
   name: z.string().min(1).max(16),
