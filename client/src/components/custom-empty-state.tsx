@@ -1,5 +1,11 @@
 import { useTranslations } from 'next-intl';
-import { LuBellOff, LuBuilding, LuCreditCard, LuUsers } from 'react-icons/lu';
+import {
+  LuBanknote,
+  LuBellOff,
+  LuBuilding,
+  LuCreditCard,
+  LuUsers,
+} from 'react-icons/lu';
 import { PAGE_TABS_MAP } from '@/config/navigation';
 import { EmptyState } from './ui/empty-state';
 
@@ -14,6 +20,7 @@ export default function CustomEmptyState(props: Props) {
     cards: <LuCreditCard />,
     notifications: <LuBellOff />,
     towns: <LuBuilding />,
+    transactions: <LuBanknote />,
     users: <LuUsers />,
   }[props.page];
 

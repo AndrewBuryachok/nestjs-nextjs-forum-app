@@ -8,7 +8,10 @@ export default function CustomNavbar() {
     {
       page: 'wallet',
       icon: <LuWallet />,
-      links: [{ page: 'cards', tab: '/my' }],
+      links: [
+        { page: 'cards', tab: '/my' },
+        { page: 'transactions', tab: '/my' },
+      ],
     },
     { page: 'users', icon: <LuUsers /> },
   ];
