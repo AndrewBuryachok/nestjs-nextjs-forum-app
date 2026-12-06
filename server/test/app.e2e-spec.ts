@@ -272,6 +272,44 @@ describe('App', () => {
         .expect((res) => expect(res.body.length).toBeGreaterThan(0));
     });
 
+    it('GET /cards/:cardId/not-users', () => {
+      return request(app.getHttpServer())
+        .get(`/cards/${cards[0]}/not-users`)
+        .expect((res) => expect(res.body.length).toBeGreaterThan(0));
+    });
+
+    it('POST /cards/:cardId/users', () => {
+      return request(app.getHttpServer())
+        .post(`/cards/${cards[0]}/users`)
+        .set('Authorization', `Bearer ${user.access}`)
+        .send({ userId: admin.user.id })
+        .expect(201);
+    });
+
+    it('DELETE /cards/:cardId/users', () => {
+      return request(app.getHttpServer())
+        .delete(`/cards/${cards[0]}/users`)
+        .set('Authorization', `Bearer ${user.access}`)
+        .send({ userId: admin.user.id })
+        .expect(200);
+    });
+
+    it('POST /cards/all/:cardId/users', () => {
+      return request(app.getHttpServer())
+        .post(`/cards/all/${cards[0]}/users`)
+        .set('Authorization', `Bearer ${admin.access}`)
+        .send({ userId: admin.user.id })
+        .expect(201);
+    });
+
+    it('DELETE /cards/all/:cardId/users', () => {
+      return request(app.getHttpServer())
+        .delete(`/cards/all/${cards[0]}/users`)
+        .set('Authorization', `Bearer ${admin.access}`)
+        .send({ userId: admin.user.id })
+        .expect(200);
+    });
+
     it('PATCH /cards/:cardId', () => {
       return request(app.getHttpServer())
         .patch(`/cards/${cards[0]}`)
