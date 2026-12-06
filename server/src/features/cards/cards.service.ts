@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   InternalServerErrorException,
@@ -9,11 +10,17 @@ import { Brackets, Repository, SelectQueryBuilder } from 'typeorm';
 import { Transactional } from 'typeorm-transactional';
 import { Card } from './card.entity';
 import { CardUser } from './card-user.entity';
+import { MqttService } from '../mqtt/mqtt.service';
 import { UsersService } from '../users/users.service';
 import { User } from '../users/user.entity';
-import { CreateCardWithUserDto, EditCardDto } from './card.dto';
+import {
+  CreateCardWithUserDto,
+  EditCardDto,
+  UpdateCardUserDto,
+} from './card.dto';
 import { CardError } from './card-errors.enum';
 import { Request, Response } from '../../common/interfaces';
+import { Notification } from '../../common/enums';
 
 @Injectable()
 export class CardsService {
@@ -22,6 +29,7 @@ export class CardsService {
     private cardsRepository: Repository<Card>,
     @InjectRepository(CardUser)
     private cardsUsersRepository: Repository<CardUser>,
+    private mqttService: MqttService,
     private usersService: UsersService,
   ) {}
 
@@ -45,9 +53,82 @@ export class CardsService {
     return this.usersService.selectUsersByIds(ids);
   }
 
+  async selectNotCardUsers(cardId: number): Promise<User[]> {
+    const cardUsers = await this.findUsersByCard(cardId);
+    const ids = cardUsers.map((cardUser) => cardUser.userId);
+    return this.usersService.selectUsersByNotIds(ids);
+  }
+
   async createCard(dto: CreateCardWithUserDto): Promise<void> {
     await this.usersService.throwIfUserNotFound(dto.userId);
     await this.create(dto);
+  }
+
+  async addMyCardUser(
+    myId: number,
+    cardId: number,
+    dto: UpdateCardUserDto,
+  ): Promise<void> {
+    const card = await this.throwIfNotCardOwner(cardId, myId);
+    await this.addCardUser(card, dto);
+  }
+
+  async addUserCardUser(cardId: number, dto: UpdateCardUserDto): Promise<void> {
+    const card = await this.throwIfCardNotFound(cardId);
+    await this.addCardUser(card, dto);
+  }
+
+  private async addCardUser(card: Card, dto: UpdateCardUserDto): Promise<void> {
+    await this.usersService.throwIfUserNotFound(dto.userId);
+    const cardUser = await this.findUserByCardAndUser(card.id, dto.userId);
+    if (cardUser) {
+      throw new BadRequestException(CardError.USER_ALREADY_IN);
+    }
+    await this.addUser(card.id, dto.userId);
+    this.mqttService.publishNotification(
+      card.userId,
+      dto.userId,
+      card.id,
+      Notification.ADD_CARD_USER,
+    );
+  }
+
+  async removeMyCardUser(
+    myId: number,
+    cardId: number,
+    dto: UpdateCardUserDto,
+  ): Promise<void> {
+    const card = await this.throwIfNotCardOwner(cardId, myId);
+    await this.removeCardUser(card, dto);
+  }
+
+  async removeUserCardUser(
+    cardId: number,
+    dto: UpdateCardUserDto,
+  ): Promise<void> {
+    const card = await this.throwIfCardNotFound(cardId);
+    await this.removeCardUser(card, dto);
+  }
+
+  private async removeCardUser(
+    card: Card,
+    dto: UpdateCardUserDto,
+  ): Promise<void> {
+    await this.usersService.throwIfUserNotFound(dto.userId);
+    const cardUser = await this.findUserByCardAndUser(card.id, dto.userId);
+    if (!cardUser) {
+      throw new BadRequestException(CardError.USER_NOT_IN);
+    }
+    if (card.userId === dto.userId) {
+      throw new BadRequestException(CardError.USER_IS_OWNER);
+    }
+    await this.removeUser(cardUser.id);
+    this.mqttService.publishNotification(
+      card.userId,
+      dto.userId,
+      card.id,
+      Notification.REMOVE_CARD_USER,
+    );
   }
 
   async editMyCard(
@@ -88,6 +169,13 @@ export class CardsService {
     return this.cardsRepository.findOneBy({ id });
   }
 
+  private findUserByCardAndUser(
+    cardId: number,
+    userId: number,
+  ): Promise<CardUser | null> {
+    return this.cardsUsersRepository.findOneBy({ cardId, userId });
+  }
+
   private findUsersByCard(cardId: number): Promise<CardUser[]> {
     return this.cardsUsersRepository.findBy({ cardId });
   }
@@ -108,6 +196,23 @@ export class CardsService {
       return card;
     } catch (error) {
       throw new InternalServerErrorException(CardError.CREATE_FAILED);
+    }
+  }
+
+  private async addUser(cardId: number, userId: number): Promise<void> {
+    try {
+      const cardUser = this.cardsUsersRepository.create({ cardId, userId });
+      await this.cardsUsersRepository.save(cardUser);
+    } catch (error) {
+      throw new InternalServerErrorException(CardError.ADD_USER_FAILED);
+    }
+  }
+
+  private async removeUser(id: number): Promise<void> {
+    try {
+      await this.cardsUsersRepository.softDelete({ id });
+    } catch (error) {
+      throw new InternalServerErrorException(CardError.REMOVE_USER_FAILED);
     }
   }
 

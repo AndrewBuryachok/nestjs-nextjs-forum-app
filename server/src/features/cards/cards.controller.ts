@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -15,6 +16,7 @@ import {
   CreateCardDto,
   CreateCardWithUserDto,
   EditCardDto,
+  UpdateCardUserDto,
 } from './card.dto';
 import { MyId, Public, Roles } from '../../common/decorators';
 import { Request, Response } from '../../common/interfaces';
@@ -44,6 +46,12 @@ export class CardsController {
     return this.cardsService.selectCardUsers(cardId);
   }
 
+  @Public()
+  @Get(':cardId/not-users')
+  selectNotCardUsers(@Param() { cardId }: CardIdDto): Promise<User[]> {
+    return this.cardsService.selectNotCardUsers(cardId);
+  }
+
   @Post()
   createMyCard(
     @MyId() myId: number,
@@ -56,6 +64,42 @@ export class CardsController {
   @Post('all')
   createUserCard(@Body() dto: CreateCardWithUserDto): Promise<void> {
     return this.cardsService.createCard(dto);
+  }
+
+  @Post(':cardId/users')
+  addMyCardUser(
+    @MyId() myId: number,
+    @Param() { cardId }: CardIdDto,
+    @Body() dto: UpdateCardUserDto,
+  ): Promise<void> {
+    return this.cardsService.addMyCardUser(myId, cardId, dto);
+  }
+
+  @Roles([Role.ADMIN])
+  @Post('all/:cardId/users')
+  addUserCardUser(
+    @Param() { cardId }: CardIdDto,
+    @Body() dto: UpdateCardUserDto,
+  ): Promise<void> {
+    return this.cardsService.addUserCardUser(cardId, dto);
+  }
+
+  @Delete(':cardId/users')
+  removeMyCardUser(
+    @MyId() myId: number,
+    @Param() { cardId }: CardIdDto,
+    @Body() dto: UpdateCardUserDto,
+  ): Promise<void> {
+    return this.cardsService.removeMyCardUser(myId, cardId, dto);
+  }
+
+  @Roles([Role.ADMIN])
+  @Delete('all/:cardId/users')
+  removeUserCardUser(
+    @Param() { cardId }: CardIdDto,
+    @Body() dto: UpdateCardUserDto,
+  ): Promise<void> {
+    return this.cardsService.removeUserCardUser(cardId, dto);
   }
 
   @Patch(':cardId')
