@@ -9,13 +9,14 @@ import {
 } from '@nestjs/common';
 import { CardsService } from './cards.service';
 import { Card } from './card.entity';
+import { User } from '../users/user.entity';
 import {
   CardIdDto,
   CreateCardDto,
   CreateCardWithUserDto,
   EditCardDto,
 } from './card.dto';
-import { MyId, Roles } from '../../common/decorators';
+import { MyId, Public, Roles } from '../../common/decorators';
 import { Request, Response } from '../../common/interfaces';
 import { Role } from '../../common/enums';
 
@@ -35,6 +36,12 @@ export class CardsController {
   @Get('all')
   getAllCards(@Query() req: Request): Promise<Response<Card>> {
     return this.cardsService.getAllCards(req);
+  }
+
+  @Public()
+  @Get(':cardId/users')
+  selectCardUsers(@Param() { cardId }: CardIdDto): Promise<User[]> {
+    return this.cardsService.selectCardUsers(cardId);
   }
 
   @Post()

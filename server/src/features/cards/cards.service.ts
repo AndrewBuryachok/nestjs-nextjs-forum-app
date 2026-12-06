@@ -6,8 +6,11 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, Repository, SelectQueryBuilder } from 'typeorm';
+import { Transactional } from 'typeorm-transactional';
 import { Card } from './card.entity';
+import { CardUser } from './card-user.entity';
 import { UsersService } from '../users/users.service';
+import { User } from '../users/user.entity';
 import { CreateCardWithUserDto, EditCardDto } from './card.dto';
 import { CardError } from './card-errors.enum';
 import { Request, Response } from '../../common/interfaces';
@@ -17,12 +20,15 @@ export class CardsService {
   constructor(
     @InjectRepository(Card)
     private cardsRepository: Repository<Card>,
+    @InjectRepository(CardUser)
+    private cardsUsersRepository: Repository<CardUser>,
     private usersService: UsersService,
   ) {}
 
   async getMyCards(myId: number, req: Request): Promise<Response<Card>> {
     const [data, total] = await this.getCardsQueryBuilder(req)
-      .andWhere('ownerUser.id = :myId', { myId })
+      .innerJoin('card.cardUsers', 'cardUsers')
+      .andWhere('cardUsers.userId = :myId', { myId })
       .getManyAndCount();
     return { data, total };
   }
@@ -31,6 +37,12 @@ export class CardsService {
     const [data, total] =
       await this.getCardsQueryBuilder(req).getManyAndCount();
     return { data, total };
+  }
+
+  async selectCardUsers(cardId: number): Promise<User[]> {
+    const cardUsers = await this.findUsersByCard(cardId);
+    const ids = cardUsers.map((cardUser) => cardUser.userId);
+    return this.usersService.selectUsersByIds(ids);
   }
 
   async createCard(dto: CreateCardWithUserDto): Promise<void> {
@@ -76,6 +88,11 @@ export class CardsService {
     return this.cardsRepository.findOneBy({ id });
   }
 
+  private findUsersByCard(cardId: number): Promise<CardUser[]> {
+    return this.cardsUsersRepository.findBy({ cardId });
+  }
+
+  @Transactional()
   private async create(dto: CreateCardWithUserDto): Promise<Card> {
     try {
       const card = this.cardsRepository.create({
@@ -83,6 +100,11 @@ export class CardsService {
         name: dto.name,
       });
       await this.cardsRepository.save(card);
+      const cardUser = this.cardsUsersRepository.create({
+        cardId: card.id,
+        userId: dto.userId,
+      });
+      await this.cardsUsersRepository.save(cardUser);
       return card;
     } catch (error) {
       throw new InternalServerErrorException(CardError.CREATE_FAILED);
@@ -103,6 +125,7 @@ export class CardsService {
       .select(['card.id', 'card.name', 'card.balance', 'card.createdAt'])
       .innerJoin('card.user', 'ownerUser')
       .addSelect(['ownerUser.id', 'ownerUser.nick', 'ownerUser.avatar'])
+      .loadRelationCountAndMap('card.users', 'card.cardUsers')
       .where(
         new Brackets(
           (qb) => req.id && qb.where('card.id = :id', { id: req.id }),
