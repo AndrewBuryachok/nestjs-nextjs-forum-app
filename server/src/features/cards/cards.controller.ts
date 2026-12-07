@@ -18,6 +18,7 @@ import {
   EditCardDto,
   UpdateCardUserDto,
 } from './card.dto';
+import { UserIdDto } from '../users/user.dto';
 import { MyId, Public, Roles } from '../../common/decorators';
 import { Request, Response } from '../../common/interfaces';
 import { Role } from '../../common/enums';
@@ -38,6 +39,23 @@ export class CardsController {
   @Get('all')
   getAllCards(@Query() req: Request): Promise<Response<Card>> {
     return this.cardsService.getAllCards(req);
+  }
+
+  @Get('my/select')
+  selectMyCards(@MyId() myId: number): Promise<Card[]> {
+    return this.cardsService.selectUserCardsWithBalance(myId);
+  }
+
+  @Public()
+  @Get(':userId/select')
+  selectUserCards(@Param() { userId }: UserIdDto): Promise<Card[]> {
+    return this.cardsService.selectUserCards(userId);
+  }
+
+  @Roles([Role.ADMIN])
+  @Get(':userId/select-with-balance')
+  selectUserCardsWithBalance(@Param() { userId }: UserIdDto): Promise<Card[]> {
+    return this.cardsService.selectUserCardsWithBalance(userId);
   }
 
   @Public()
