@@ -8,6 +8,7 @@ import { CardsService } from '../cards/cards.service';
 import {
   CreateTransactionDto,
   CreateTransactionWithTypeAndDescriptionDto,
+  CreateTransferWithUserAndTypeDto,
 } from './transaction.dto';
 import { TransactionError } from './transaction-errors.enum';
 import { Request, Response } from '../../common/interfaces';
@@ -64,6 +65,29 @@ export class TransactionsService {
     await this.createDecreaseTransaction(
       { ...dto, type: TransactionType.WITHDRAW, description: '' },
       myId,
+    );
+  }
+
+  @Transactional()
+  async createTransferTransaction(
+    dto: CreateTransferWithUserAndTypeDto,
+  ): Promise<void> {
+    await this.cardsService.decreaseCardBalance(
+      dto.senderCardId,
+      dto.senderUserId,
+      dto.sum,
+    );
+    await this.cardsService.increaseCardBalance(
+      dto.receiverCardId,
+      dto.receiverUserId,
+      dto.sum,
+    );
+    const transaction = await this.createTransfer(dto);
+    this.mqttService.publishNotification(
+      dto.senderUserId,
+      dto.receiverUserId,
+      transaction.id,
+      Notification.TRANSFER_TRANSACTION,
     );
   }
 
@@ -156,6 +180,28 @@ export class TransactionsService {
     } catch (error) {
       throw new InternalServerErrorException(
         TransactionError.CREATE_DECREASE_FAILED,
+      );
+    }
+  }
+
+  private async createTransfer(
+    dto: CreateTransferWithUserAndTypeDto,
+  ): Promise<Transaction> {
+    try {
+      const transaction = this.transactionsRepository.create({
+        senderUserId: dto.senderUserId,
+        senderCardId: dto.senderCardId,
+        receiverUserId: dto.receiverUserId,
+        receiverCardId: dto.receiverCardId,
+        type: dto.type,
+        sum: dto.sum,
+        description: dto.description,
+      });
+      await this.transactionsRepository.save(transaction);
+      return transaction;
+    } catch (error) {
+      throw new InternalServerErrorException(
+        TransactionError.CREATE_TRANSFER_FAILED,
       );
     }
   }
