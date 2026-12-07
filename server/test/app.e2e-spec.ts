@@ -348,6 +348,22 @@ describe('App', () => {
   });
 
   describe('Transactions', () => {
+    it('POST /transactions/deposit', () => {
+      return request(app.getHttpServer())
+        .post('/transactions/deposit')
+        .set('Authorization', `Bearer ${admin.access}`)
+        .send({ userId: user.user.id, cardId: cards[0], sum: 100 })
+        .expect(201);
+    });
+
+    it('POST /transactions/withdraw', () => {
+      return request(app.getHttpServer())
+        .post('/transactions/withdraw')
+        .set('Authorization', `Bearer ${admin.access}`)
+        .send({ userId: user.user.id, cardId: cards[0], sum: 10 })
+        .expect(201);
+    });
+
     it('GET /transactions/my', () => {
       return request(app.getHttpServer())
         .get('/transactions/my')

@@ -159,6 +159,29 @@ export class CardsService {
     await this.edit(card.id, dto);
   }
 
+  async increaseCardBalance(
+    cardId: number,
+    userId: number,
+    sum: number,
+  ): Promise<number> {
+    const card = await this.throwIfNotCardUser(cardId, userId);
+    await this.increaseBalance(cardId, sum);
+    return card.userId;
+  }
+
+  async decreaseCardBalance(
+    cardId: number,
+    userId: number,
+    sum: number,
+  ): Promise<number> {
+    const card = await this.throwIfNotCardUser(cardId, userId);
+    if (card.balance < sum) {
+      throw new BadRequestException(CardError.NOT_ENOUGH_BALANCE);
+    }
+    await this.decreaseBalance(cardId, sum);
+    return card.userId;
+  }
+
   async throwIfCardNotFound(cardId: number): Promise<Card> {
     const card = await this.findCardById(cardId);
     if (!card) {
@@ -171,6 +194,15 @@ export class CardsService {
     const card = await this.throwIfCardNotFound(cardId);
     if (card.userId !== userId) {
       throw new ForbiddenException(CardError.NOT_OWNER);
+    }
+    return card;
+  }
+
+  async throwIfNotCardUser(cardId: number, userId: number): Promise<Card> {
+    const card = await this.throwIfCardNotFound(cardId);
+    const cardUser = await this.findUserByCardAndUser(cardId, userId);
+    if (!cardUser) {
+      throw new ForbiddenException(CardError.NOT_USER);
     }
     return card;
   }
@@ -236,6 +268,22 @@ export class CardsService {
       await this.cardsRepository.update({ id }, { name: dto.name });
     } catch (error) {
       throw new InternalServerErrorException(CardError.EDIT_FAILED);
+    }
+  }
+
+  private async increaseBalance(id: number, sum: number): Promise<void> {
+    try {
+      await this.cardsRepository.increment({ id }, 'balance', sum);
+    } catch (error) {
+      throw new InternalServerErrorException(CardError.INCREASE_BALANCE_FAILED);
+    }
+  }
+
+  private async decreaseBalance(id: number, sum: number): Promise<void> {
+    try {
+      await this.cardsRepository.decrement({ id }, 'balance', sum);
+    } catch (error) {
+      throw new InternalServerErrorException(CardError.DECREASE_BALANCE_FAILED);
     }
   }
 
