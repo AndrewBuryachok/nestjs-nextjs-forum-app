@@ -266,6 +266,26 @@ describe('App', () => {
         .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
     });
 
+    it('GET /cards/my/select', () => {
+      return request(app.getHttpServer())
+        .get('/cards/my/select')
+        .set('Authorization', `Bearer ${user.access}`)
+        .expect((res) => expect(res.body.length).toBeGreaterThan(0));
+    });
+
+    it('GET /cards/:userId/select', () => {
+      return request(app.getHttpServer())
+        .get(`/cards/${user.user.id}/select`)
+        .expect((res) => expect(res.body.length).toBeGreaterThan(0));
+    });
+
+    it('GET /cards/:userId/select-with-balance', () => {
+      return request(app.getHttpServer())
+        .get(`/cards/${user.user.id}/select-with-balance`)
+        .set('Authorization', `Bearer ${admin.access}`)
+        .expect((res) => expect(res.body.length).toBeGreaterThan(0));
+    });
+
     it('GET /cards/:cardId/users', () => {
       return request(app.getHttpServer())
         .get(`/cards/${cards[0]}/users`)
