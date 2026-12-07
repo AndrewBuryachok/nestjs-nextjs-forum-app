@@ -48,6 +48,7 @@ describe('App', () => {
   let user: Tokens;
   let towns: number[];
   let cards: number[];
+  let transactions: number[];
 
   describe('Auth', () => {
     it('POST /auth/login', () => {
@@ -397,7 +398,11 @@ describe('App', () => {
       return request(app.getHttpServer())
         .get('/transactions/my')
         .set('Authorization', `Bearer ${user.access}`)
-        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0))
+        .then(
+          (res) =>
+            (transactions = res.body.data.map((transaction) => transaction.id)),
+        );
     });
 
     it('GET /transactions/all', () => {
@@ -405,6 +410,20 @@ describe('App', () => {
         .get('/transactions/all')
         .set('Authorization', `Bearer ${admin.access}`)
         .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+    });
+
+    it('DELETE /transactions/:transactionId', () => {
+      return request(app.getHttpServer())
+        .delete(`/transactions/${transactions[0]}`)
+        .set('Authorization', `Bearer ${admin.access}`)
+        .expect(200);
+    });
+
+    it('DELETE /transactions/:transactionId', () => {
+      return request(app.getHttpServer())
+        .delete(`/transactions/${transactions[1]}`)
+        .set('Authorization', `Bearer ${admin.access}`)
+        .expect(200);
     });
   });
 });

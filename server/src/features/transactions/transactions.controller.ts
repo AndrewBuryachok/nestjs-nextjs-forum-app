@@ -1,10 +1,19 @@
-import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { TransactionsService } from './transactions.service';
 import { Transaction } from './transaction.entity';
 import {
   CreateTransactionDto,
   CreateTransferDto,
   CreateTransferWithUserDto,
+  TransactionIdDto,
 } from './transaction.dto';
 import { MyId, Roles } from '../../common/decorators';
 import { Request, Response } from '../../common/interfaces';
@@ -67,5 +76,13 @@ export class TransactionsController {
       ...dto,
       type: TransactionType.TRANSFER,
     });
+  }
+
+  @Roles([Role.ADMIN])
+  @Delete(':transactionId')
+  deleteTransaction(
+    @Param() { transactionId }: TransactionIdDto,
+  ): Promise<void> {
+    return this.transactionsService.deleteTransaction(transactionId);
   }
 }
