@@ -1,15 +1,24 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, Repository, SelectQueryBuilder } from 'typeorm';
+import { Transactional } from 'typeorm-transactional';
 import { Transaction } from './transaction.entity';
+import { MqttService } from '../mqtt/mqtt.service';
 import { CardsService } from '../cards/cards.service';
+import {
+  CreateTransactionDto,
+  CreateTransactionWithTypeAndDescriptionDto,
+} from './transaction.dto';
+import { TransactionError } from './transaction-errors.enum';
 import { Request, Response } from '../../common/interfaces';
+import { Notification, TransactionType } from '../../common/enums';
 
 @Injectable()
 export class TransactionsService {
   constructor(
     @InjectRepository(Transaction)
     private transactionsRepository: Repository<Transaction>,
+    private mqttService: MqttService,
     private cardsService: CardsService,
   ) {}
 
@@ -36,6 +45,119 @@ export class TransactionsService {
     const [data, total] =
       await this.getTransactionsQueryBuilder(req).getManyAndCount();
     return { data, total };
+  }
+
+  async createDepositTransaction(
+    myId: number,
+    dto: CreateTransactionDto,
+  ): Promise<void> {
+    await this.createIncreaseTransaction(
+      { ...dto, type: TransactionType.DEPOSIT, description: '' },
+      myId,
+    );
+  }
+
+  async createWithdrawTransaction(
+    myId: number,
+    dto: CreateTransactionDto,
+  ): Promise<void> {
+    await this.createDecreaseTransaction(
+      { ...dto, type: TransactionType.WITHDRAW, description: '' },
+      myId,
+    );
+  }
+
+  @Transactional()
+  async createIncreaseTransaction(
+    dto: CreateTransactionWithTypeAndDescriptionDto,
+    bankerUserId?: number,
+  ): Promise<void> {
+    const userId = await this.cardsService.increaseCardBalance(
+      dto.cardId,
+      dto.userId,
+      dto.sum,
+    );
+    const transaction = await this.createIncrease(dto, bankerUserId);
+    this.publishCreateTransactionNotification(
+      bankerUserId ?? dto.userId,
+      userId,
+      transaction.id,
+    );
+  }
+
+  @Transactional()
+  async createDecreaseTransaction(
+    dto: CreateTransactionWithTypeAndDescriptionDto,
+    bankerUserId?: number,
+  ): Promise<void> {
+    const userId = await this.cardsService.decreaseCardBalance(
+      dto.cardId,
+      dto.userId,
+      dto.sum,
+    );
+    const transaction = await this.createDecrease(dto, bankerUserId);
+    this.publishCreateTransactionNotification(
+      bankerUserId ?? dto.userId,
+      userId,
+      transaction.id,
+    );
+  }
+
+  private publishCreateTransactionNotification(
+    fromUserId: number,
+    toUserId: number,
+    id: number,
+  ): void {
+    this.mqttService.publishNotification(
+      fromUserId,
+      toUserId,
+      id,
+      Notification.CREATE_TRANSACTION,
+    );
+  }
+
+  private async createIncrease(
+    dto: CreateTransactionWithTypeAndDescriptionDto,
+    bankerUserId?: number,
+  ): Promise<Transaction> {
+    try {
+      const transaction = this.transactionsRepository.create({
+        bankerUserId,
+        receiverUserId: dto.userId,
+        receiverCardId: dto.cardId,
+        type: dto.type,
+        sum: dto.sum,
+        description: dto.description,
+      });
+      await this.transactionsRepository.save(transaction);
+      return transaction;
+    } catch (error) {
+      throw new InternalServerErrorException(
+        TransactionError.CREATE_INCREASE_FAILED,
+      );
+    }
+  }
+
+  private async createDecrease(
+    dto: CreateTransactionWithTypeAndDescriptionDto,
+    bankerUserId?: number,
+  ): Promise<Transaction> {
+    try {
+      const transaction = this.transactionsRepository.create({
+        bankerUserId,
+        senderUserId: dto.userId,
+        senderCardId: dto.cardId,
+        type: dto.type,
+        sum: dto.sum,
+        description: dto.description,
+      });
+      await this.transactionsRepository.save(transaction);
+      return transaction;
+    } catch (error) {
+      throw new InternalServerErrorException(
+        TransactionError.CREATE_DECREASE_FAILED,
+      );
+    }
   }
 
   private async withIsFromAndIsTo(
