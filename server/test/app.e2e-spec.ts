@@ -364,6 +364,35 @@ describe('App', () => {
         .expect(201);
     });
 
+    it('POST /transactions/transfer', () => {
+      return request(app.getHttpServer())
+        .post('/transactions/transfer')
+        .set('Authorization', `Bearer ${user.access}`)
+        .send({
+          senderCardId: cards[0],
+          receiverUserId: user.user.id,
+          receiverCardId: cards[0],
+          sum: 10,
+          description: '',
+        })
+        .expect(201);
+    });
+
+    it('POST /transactions/transfer/all', () => {
+      return request(app.getHttpServer())
+        .post('/transactions/transfer/all')
+        .set('Authorization', `Bearer ${admin.access}`)
+        .send({
+          senderUserId: user.user.id,
+          senderCardId: cards[0],
+          receiverUserId: user.user.id,
+          receiverCardId: cards[0],
+          sum: 10,
+          description: '',
+        })
+        .expect(201);
+    });
+
     it('GET /transactions/my', () => {
       return request(app.getHttpServer())
         .get('/transactions/my')

@@ -1,4 +1,11 @@
-import { IsInt, IsNotEmpty, Min } from 'class-validator';
+import {
+  IsDefined,
+  IsInt,
+  IsNotEmpty,
+  IsString,
+  MaxLength,
+  Min,
+} from 'class-validator';
 import { TransactionType } from '../../common/enums';
 
 export class CreateTransactionDto {
@@ -21,4 +28,42 @@ export class CreateTransactionDto {
 export class CreateTransactionWithTypeAndDescriptionDto extends CreateTransactionDto {
   type: TransactionType;
   description: string;
+}
+
+export class CreateTransferDto {
+  @IsNotEmpty()
+  @IsInt()
+  @Min(1)
+  senderCardId: number;
+
+  @IsNotEmpty()
+  @IsInt()
+  @Min(1)
+  receiverUserId: number;
+
+  @IsNotEmpty()
+  @IsInt()
+  @Min(1)
+  receiverCardId: number;
+
+  @IsNotEmpty()
+  @IsInt()
+  @Min(1)
+  sum: number;
+
+  @IsDefined()
+  @IsString()
+  @MaxLength(32)
+  description: string;
+}
+
+export class CreateTransferWithUserDto extends CreateTransferDto {
+  @IsNotEmpty()
+  @IsInt()
+  @Min(1)
+  senderUserId: number;
+}
+
+export class CreateTransferWithUserAndTypeDto extends CreateTransferWithUserDto {
+  type: TransactionType;
 }

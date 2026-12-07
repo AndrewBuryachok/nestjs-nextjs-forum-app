@@ -1,10 +1,14 @@
 import { Body, Controller, Get, Post, Query } from '@nestjs/common';
 import { TransactionsService } from './transactions.service';
 import { Transaction } from './transaction.entity';
-import { CreateTransactionDto } from './transaction.dto';
+import {
+  CreateTransactionDto,
+  CreateTransferDto,
+  CreateTransferWithUserDto,
+} from './transaction.dto';
 import { MyId, Roles } from '../../common/decorators';
 import { Request, Response } from '../../common/interfaces';
-import { Role } from '../../common/enums';
+import { Role, TransactionType } from '../../common/enums';
 
 @Controller('transactions')
 export class TransactionsController {
@@ -40,5 +44,28 @@ export class TransactionsController {
     @Body() dto: CreateTransactionDto,
   ): Promise<void> {
     return this.transactionsService.createWithdrawTransaction(myId, dto);
+  }
+
+  @Post('transfer')
+  createMyTransferTransaction(
+    @MyId() myId: number,
+    @Body() dto: CreateTransferDto,
+  ): Promise<void> {
+    return this.transactionsService.createTransferTransaction({
+      ...dto,
+      senderUserId: myId,
+      type: TransactionType.TRANSFER,
+    });
+  }
+
+  @Roles([Role.ADMIN])
+  @Post('transfer/all')
+  createUserTransferTransaction(
+    @Body() dto: CreateTransferWithUserDto,
+  ): Promise<void> {
+    return this.transactionsService.createTransferTransaction({
+      ...dto,
+      type: TransactionType.TRANSFER,
+    });
   }
 }
