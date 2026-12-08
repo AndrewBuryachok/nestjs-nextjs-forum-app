@@ -1,5 +1,5 @@
 import { Stack } from '@chakra-ui/react';
-import { LuBuilding, LuUsers, LuWallet } from 'react-icons/lu';
+import { LuBuilding, LuLandPlot, LuUsers, LuWallet } from 'react-icons/lu';
 import NavbarLink from './navbar-link';
 
 export default function CustomNavbar() {
@@ -13,6 +13,7 @@ export default function CustomNavbar() {
         { page: 'transactions', tab: '/my' },
       ],
     },
+    { page: 'property', icon: <LuLandPlot />, links: [{ page: 'plots' }] },
     { page: 'users', icon: <LuUsers /> },
   ];
 
