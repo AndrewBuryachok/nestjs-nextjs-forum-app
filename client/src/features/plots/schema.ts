@@ -13,3 +13,16 @@ export const createPlotWithUserSchema = createPlotSchema.extend({
 });
 
 export type CreatePlotWithUserType = z.infer<typeof createPlotWithUserSchema>;
+
+export const editPlotSchema = createPlaceSchema.extend({
+  plotId: z.number().int().min(1),
+  price: z.number().int().min(1),
+});
+
+export type EditPlotType = z.infer<typeof editPlotSchema>;
+
+export const deletePlotSchema = z.object({
+  plotId: z.number().int().min(1),
+});
+
+export type DeletePlotType = z.infer<typeof deletePlotSchema>;
