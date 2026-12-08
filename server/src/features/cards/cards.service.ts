@@ -207,6 +207,11 @@ export class CardsService {
     return card;
   }
 
+  async isCardUser(cardId: number, userId: number): Promise<boolean> {
+    const cardUser = await this.findUserByCardAndUser(cardId, userId);
+    return !!cardUser;
+  }
+
   async findIdsByUser(userId: number): Promise<Set<number>> {
     const cardUsers = await this.cardsUsersRepository.findBy({ userId });
     return new Set(cardUsers.map((cardUser) => cardUser.cardId));
