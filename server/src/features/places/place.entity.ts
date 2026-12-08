@@ -7,6 +7,7 @@ import {
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { User } from '../users/user.entity';
+import { Card } from '../cards/card.entity';
 
 export abstract class Place {
   @PrimaryGeneratedColumn()
@@ -35,4 +36,13 @@ export abstract class PlaceWithUser extends Place {
   @ManyToOne(() => User, { nullable: false })
   @JoinColumn({ name: 'user_id' })
   user: User;
+}
+
+export abstract class PlaceWithUserAndCard extends PlaceWithUser {
+  @Column({ name: 'card_id' })
+  cardId: number;
+
+  @ManyToOne(() => Card, { nullable: false })
+  @JoinColumn({ name: 'card_id' })
+  card: Card;
 }
