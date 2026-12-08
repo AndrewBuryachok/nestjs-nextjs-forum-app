@@ -6,6 +6,7 @@ import { Town } from '../../features/towns/town.entity';
 import { Card } from '../../features/cards/card.entity';
 import { CardUser } from '../../features/cards/card-user.entity';
 import { Transaction } from '../../features/transactions/transaction.entity';
+import { Plot } from '../../features/plots/plot.entity';
 import { TransactionType } from '../../common/enums';
 
 export default class AppSeeder implements Seeder {
@@ -111,10 +112,20 @@ export default class AppSeeder implements Seeder {
       });
       transactions.push(transfer);
     }
+    const plotFactory = factoryManager.get(Plot);
+    const plots: Plot[] = [];
+    for (let i = 0; i < 40; i++) {
+      const id = i + 1;
+      const card = faker.helpers.arrayElement(cards);
+      const user = randomUserOf(card);
+      const plot = await plotFactory.make({ id, user, card });
+      plots.push(plot);
+    }
     await dataSource.getRepository(User).save(users);
     await dataSource.getRepository(Town).save(towns);
     await dataSource.getRepository(Card).save(cards);
     await dataSource.getRepository(CardUser).save(cardsUsers);
     await dataSource.getRepository(Transaction).save(transactions);
+    await dataSource.getRepository(Plot).save(plots);
   }
 }
