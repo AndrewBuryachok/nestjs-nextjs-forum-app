@@ -1,14 +1,16 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Brackets, Repository, SelectQueryBuilder } from 'typeorm';
+import { Brackets, MoreThan, Repository, SelectQueryBuilder } from 'typeorm';
 import { Plot } from './plot.entity';
 import { MqttService } from '../mqtt/mqtt.service';
 import { CardsService } from '../cards/cards.service';
+import { Rent } from '../rents/rent.entity';
 import { CreatePlotWithUserDto, EditPlotDto } from './plot.dto';
 import { PlotError } from './plot-errors.enum';
 import { Request, Response } from '../../common/interfaces';
@@ -24,8 +26,9 @@ export class PlotsService {
   ) {}
 
   async getMainPlots(req: Request): Promise<Response<Plot>> {
-    const [data, total] =
-      await this.getPlotsQueryBuilder(req).getManyAndCount();
+    const [data, total] = await this.getPlotsQueryBuilder(req)
+      .andWhere('rent.id IS NULL')
+      .getManyAndCount();
     return { data, total };
   }
 
@@ -83,6 +86,7 @@ export class PlotsService {
   }
 
   private async deletePlot(plot: Plot): Promise<void> {
+    await this.throwIfPlotHasRent(plot.id);
     await this.delete(plot.id);
     this.mqttService.unpublishNotification(
       plot.userId,
@@ -107,6 +111,16 @@ export class PlotsService {
       throw new ForbiddenException(PlotError.NOT_OWNER);
     }
     return plot;
+  }
+
+  async throwIfPlotHasRent(plotId: number): Promise<void> {
+    const rent = await this.plotsRepository.manager.existsBy(Rent, {
+      plotId,
+      completedAt: MoreThan(new Date()),
+    });
+    if (rent) {
+      throw new BadRequestException(PlotError.HAS_RENT);
+    }
   }
 
   private findPlotById(id: number): Promise<Plot | null> {
@@ -164,6 +178,17 @@ export class PlotsService {
       .addSelect(['ownerUser.id', 'ownerUser.nick', 'ownerUser.avatar'])
       .innerJoin('plot.card', 'ownerCard')
       .addSelect(['ownerCard.id', 'ownerCard.name'])
+      .leftJoinAndMapOne(
+        'plot.rent',
+        'plot.rents',
+        'rent',
+        'rent.completedAt > NOW()',
+      )
+      .addSelect(['rent.id', 'rent.createdAt', 'rent.completedAt'])
+      .leftJoin('rent.user', 'renterUser')
+      .addSelect(['renterUser.id', 'renterUser.nick', 'renterUser.avatar'])
+      .leftJoin('rent.card', 'renterCard')
+      .addSelect(['renterCard.id', 'renterCard.name'])
       .where(
         new Brackets(
           (qb) => req.id && qb.where('plot.id = :id', { id: req.id }),
