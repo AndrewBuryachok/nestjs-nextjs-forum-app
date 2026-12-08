@@ -1,6 +1,12 @@
-import { Place } from '../places/types';
+import { BasePlace, Place } from '../places/types';
 import { BaseUser } from '../users/types';
 import { BaseCard } from '../cards/types';
+
+export interface BasePlotWithUserAndCardAndPrice extends BasePlace {
+  user: BaseUser;
+  card: BaseCard;
+  price: number;
+}
 
 export interface Plot extends Place {
   user: BaseUser;
