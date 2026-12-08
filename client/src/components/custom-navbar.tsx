@@ -13,7 +13,11 @@ export default function CustomNavbar() {
         { page: 'transactions', tab: 'my' },
       ],
     },
-    { page: 'property', icon: <LuLandPlot />, links: [{ page: 'plots' }] },
+    {
+      page: 'property',
+      icon: <LuLandPlot />,
+      links: [{ page: 'plots' }, { page: 'rents' }],
+    },
     { page: 'users', icon: <LuUsers /> },
   ];
 
