@@ -38,3 +38,17 @@ export class CreatePlaceWithUserDto extends CreatePlaceDto {
   @Min(1)
   userId: number;
 }
+
+export class CreatePlaceWithCardDto extends CreatePlaceDto {
+  @IsNotEmpty()
+  @IsInt()
+  @Min(1)
+  cardId: number;
+}
+
+export class CreatePlaceWithCardAndUserDto extends CreatePlaceWithCardDto {
+  @IsNotEmpty()
+  @IsInt()
+  @Min(1)
+  userId: number;
+}

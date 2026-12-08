@@ -4,4 +4,5 @@ export enum Notification {
   REMOVE_CARD_USER = 'remove cards',
   CREATE_TRANSACTION = 'create transactions',
   TRANSFER_TRANSACTION = 'transfer transactions',
+  CREATE_PLOT = 'create plots',
 }
