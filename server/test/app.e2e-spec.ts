@@ -503,4 +503,26 @@ describe('App', () => {
         .expect(200);
     });
   });
+
+  describe('Rents', () => {
+    it('GET /rents', () => {
+      return request(app.getHttpServer())
+        .get('/rents')
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+    });
+
+    it('GET /rents/my', () => {
+      return request(app.getHttpServer())
+        .get('/rents/my')
+        .set('Authorization', `Bearer ${user.access}`)
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+    });
+
+    it('GET /rents/all', () => {
+      return request(app.getHttpServer())
+        .get('/rents/all')
+        .set('Authorization', `Bearer ${admin.access}`)
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+    });
+  });
 });

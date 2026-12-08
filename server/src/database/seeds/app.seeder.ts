@@ -7,6 +7,7 @@ import { Card } from '../../features/cards/card.entity';
 import { CardUser } from '../../features/cards/card-user.entity';
 import { Transaction } from '../../features/transactions/transaction.entity';
 import { Plot } from '../../features/plots/plot.entity';
+import { Rent } from '../../features/rents/rent.entity';
 import { TransactionType } from '../../common/enums';
 
 export default class AppSeeder implements Seeder {
@@ -121,11 +122,38 @@ export default class AppSeeder implements Seeder {
       const plot = await plotFactory.make({ id, user, card });
       plots.push(plot);
     }
+    const rentFactory = factoryManager.get(Rent);
+    const rents: Rent[] = [];
+    for (let i = 0; i < 20; i++) {
+      const id = i + 1;
+      const plot = faker.helpers.arrayElement(
+        plots.filter((plot) => !rents.find((rent) => rent.plot.id === plot.id)),
+      );
+      const card = faker.helpers.arrayElement(
+        cards.filter((card) => card.balance >= plot.price),
+      );
+      card.balance -= plot.price;
+      plot.card.balance += plot.price;
+      const user = randomUserOf(card);
+      const transfer = await transactionFactory.make({
+        senderUser: user,
+        senderCard: card,
+        receiverUser: plot.user,
+        receiverCard: plot.card,
+        type: TransactionType.RESERVE_PLOT,
+        sum: plot.price,
+        description: plot.name,
+      });
+      transactions.push(transfer);
+      const rent = await rentFactory.make({ id, plot, user, card });
+      rents.push(rent);
+    }
     await dataSource.getRepository(User).save(users);
     await dataSource.getRepository(Town).save(towns);
     await dataSource.getRepository(Card).save(cards);
     await dataSource.getRepository(CardUser).save(cardsUsers);
     await dataSource.getRepository(Transaction).save(transactions);
     await dataSource.getRepository(Plot).save(plots);
+    await dataSource.getRepository(Rent).save(rents);
   }
 }

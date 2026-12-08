@@ -13,6 +13,7 @@ import { TownsModule } from './features/towns/towns.module';
 import { CardsModule } from './features/cards/cards.module';
 import { TransactionsModule } from './features/transactions/transactions.module';
 import { PlotsModule } from './features/plots/plots.module';
+import { RentsModule } from './features/rents/rents.module';
 import { AtGuard, RolesGuard } from './common/guards';
 
 @Module({
@@ -48,6 +49,7 @@ import { AtGuard, RolesGuard } from './common/guards';
     CardsModule,
     TransactionsModule,
     PlotsModule,
+    RentsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: AtGuard },
