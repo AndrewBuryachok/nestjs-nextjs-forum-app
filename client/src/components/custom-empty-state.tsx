@@ -4,6 +4,7 @@ import {
   LuBellOff,
   LuBuilding,
   LuCreditCard,
+  LuLandPlot,
   LuUsers,
 } from 'react-icons/lu';
 import { PAGE_TABS_MAP } from '@/config/navigation';
@@ -19,6 +20,7 @@ export default function CustomEmptyState(props: Props) {
   const icon = {
     cards: <LuCreditCard />,
     notifications: <LuBellOff />,
+    plots: <LuLandPlot />,
     towns: <LuBuilding />,
     transactions: <LuBanknote />,
     users: <LuUsers />,
