@@ -4,6 +4,7 @@ import DeletePlotForm from '../forms/delete-plot-form';
 
 export const deletePlotFactory = (plot: Plot, isAll: boolean) => ({
   danger: true,
+  disabled: !!plot.rent,
   action: 'delete',
   dialog: 'plot',
   icon: <LuTrash2 />,
