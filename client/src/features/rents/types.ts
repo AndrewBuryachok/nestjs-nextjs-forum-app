@@ -2,13 +2,16 @@ import { BasePlotWithUserAndCardAndPrice } from '../plots/types';
 import { BaseUser } from '../users/types';
 import { BaseCard } from '../cards/types';
 
-export interface Rent {
+export interface BaseRentWithUserAndCard {
   id: number;
-  plot: BasePlotWithUserAndCardAndPrice;
   user: BaseUser;
   card: BaseCard;
   createdAt: string;
   completedAt: string;
+}
+
+export interface Rent extends BaseRentWithUserAndCard {
+  plot: BasePlotWithUserAndCardAndPrice;
   isFrom?: boolean;
   isTo?: boolean;
 }
