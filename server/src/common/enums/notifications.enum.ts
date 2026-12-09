@@ -5,4 +5,5 @@ export enum Notification {
   CREATE_TRANSACTION = 'create transactions',
   TRANSFER_TRANSACTION = 'transfer transactions',
   CREATE_PLOT = 'create plots',
+  CREATE_RENT = 'create rents',
 }
