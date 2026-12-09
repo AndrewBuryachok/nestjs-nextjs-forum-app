@@ -10,6 +10,8 @@ export const NOTIFICATION_TABS_MAP = {
     create: 'my',
     continue: 'my',
     complete: 'my',
+    remind: 'my',
+    expire: 'my',
   },
   towns: {
     create: 'main',
