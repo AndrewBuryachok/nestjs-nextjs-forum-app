@@ -1,10 +1,15 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, Repository, SelectQueryBuilder } from 'typeorm';
 import { Shop } from './shop.entity';
 import { MqttService } from '../mqtt/mqtt.service';
 import { CardsService } from '../cards/cards.service';
-import { CreateShopWithUserDto } from './shop.dto';
+import { CreateShopWithUserDto, EditShopDto } from './shop.dto';
 import { ShopError } from './shop-errors.enum';
 import { Request, Response } from '../../common/interfaces';
 import { Notification } from '../../common/enums';
@@ -49,6 +54,65 @@ export class ShopsService {
     );
   }
 
+  async editMyShop(
+    myId: number,
+    shopId: number,
+    dto: EditShopDto,
+  ): Promise<void> {
+    const shop = await this.throwIfNotShopOwner(shopId, myId);
+    await this.editShop(shop, dto);
+  }
+
+  async editUserShop(shopId: number, dto: EditShopDto): Promise<void> {
+    const shop = await this.throwIfShopNotFound(shopId);
+    await this.editShop(shop, dto);
+  }
+
+  private async editShop(shop: Shop, dto: EditShopDto): Promise<void> {
+    await this.edit(shop.id, dto);
+  }
+
+  async deleteMyShop(myId: number, shopId: number): Promise<void> {
+    const shop = await this.throwIfNotShopOwner(shopId, myId);
+    await this.deleteShop(shop);
+  }
+
+  async deleteUserShop(shopId: number): Promise<void> {
+    const shop = await this.throwIfShopNotFound(shopId);
+    await this.deleteShop(shop);
+  }
+
+  private async deleteShop(shop: Shop): Promise<void> {
+    await this.delete(shop.id);
+    this.mqttService.unpublishNotification(
+      shop.userId,
+      0,
+      shop.id,
+      Notification.CREATE_SHOP,
+    );
+  }
+
+  async throwIfShopNotFound(shopId: number): Promise<Shop> {
+    const shop = await this.findShopById(shopId);
+    if (!shop) {
+      throw new NotFoundException(ShopError.NOT_FOUND);
+    }
+    return shop;
+  }
+
+  async throwIfNotShopOwner(shopId: number, userId: number): Promise<Shop> {
+    const shop = await this.throwIfShopNotFound(shopId);
+    const isCardUser = await this.cardsService.isCardUser(shop.cardId, userId);
+    if (!isCardUser) {
+      throw new ForbiddenException(ShopError.NOT_OWNER);
+    }
+    return shop;
+  }
+
+  private findShopById(id: number): Promise<Shop | null> {
+    return this.shopsRepository.findOneBy({ id });
+  }
+
   private async create(dto: CreateShopWithUserDto): Promise<Shop> {
     try {
       const shop = this.shopsRepository.create({
@@ -62,6 +126,25 @@ export class ShopsService {
       return shop;
     } catch (error) {
       throw new InternalServerErrorException(ShopError.CREATE_FAILED);
+    }
+  }
+
+  private async edit(id: number, dto: EditShopDto): Promise<void> {
+    try {
+      await this.shopsRepository.update(
+        { id },
+        { name: dto.name, x: dto.x, y: dto.y },
+      );
+    } catch (error) {
+      throw new InternalServerErrorException(ShopError.EDIT_FAILED);
+    }
+  }
+
+  private async delete(id: number): Promise<void> {
+    try {
+      await this.shopsRepository.softDelete({ id });
+    } catch (error) {
+      throw new InternalServerErrorException(ShopError.DELETE_FAILED);
     }
   }
 
