@@ -5,6 +5,8 @@ import {
   createPlotWithUserSchema,
   deletePlotSchema,
   editPlotSchema,
+  reservePlotSchema,
+  reservePlotWithUserSchema,
 } from './schema';
 import { actionClient } from '@/lib/safe-action';
 import { send } from '@/lib/api';
@@ -19,6 +21,18 @@ export const createUserPlotAction = actionClient
   .inputSchema(createPlotWithUserSchema)
   .action(({ parsedInput: body }) => {
     return send('POST', '/plots/all', body);
+  });
+
+export const reserveMyPlotAction = actionClient
+  .inputSchema(reservePlotSchema)
+  .action(({ parsedInput: body }) => {
+    return send('POST', '/rents', body);
+  });
+
+export const reserveUserPlotAction = actionClient
+  .inputSchema(reservePlotWithUserSchema)
+  .action(({ parsedInput: body }) => {
+    return send('POST', '/rents/all', body);
   });
 
 export const editMyPlotAction = actionClient

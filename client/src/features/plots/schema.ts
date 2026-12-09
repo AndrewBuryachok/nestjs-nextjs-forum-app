@@ -14,6 +14,19 @@ export const createPlotWithUserSchema = createPlotSchema.extend({
 
 export type CreatePlotWithUserType = z.infer<typeof createPlotWithUserSchema>;
 
+export const reservePlotSchema = z.object({
+  plotId: z.number().int().min(1),
+  cardId: z.number().int().min(1),
+});
+
+export type ReservePlotType = z.infer<typeof reservePlotSchema>;
+
+export const reservePlotWithUserSchema = reservePlotSchema.extend({
+  userId: z.number().int().min(1),
+});
+
+export type ReservePlotWithUserType = z.infer<typeof reservePlotWithUserSchema>;
+
 export const editPlotSchema = createPlaceSchema.extend({
   plotId: z.number().int().min(1),
   price: z.number().int().min(1),
