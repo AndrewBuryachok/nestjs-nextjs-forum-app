@@ -3,4 +3,5 @@ export enum TransactionType {
   WITHDRAW = 'withdraw',
   TRANSFER = 'transfer',
   RESERVE_PLOT = 'reserve_plot',
+  CONTINUE_RENT = 'continue_rent',
 }

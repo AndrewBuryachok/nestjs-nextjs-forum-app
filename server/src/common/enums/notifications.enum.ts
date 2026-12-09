@@ -6,4 +6,6 @@ export enum Notification {
   TRANSFER_TRANSACTION = 'transfer transactions',
   CREATE_PLOT = 'create plots',
   CREATE_RENT = 'create rents',
+  CONTINUE_RENT = 'continue rents',
+  COMPLETE_RENT = 'complete rents',
 }
