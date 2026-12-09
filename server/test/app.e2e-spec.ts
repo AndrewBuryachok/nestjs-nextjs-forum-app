@@ -575,6 +575,28 @@ describe('App', () => {
   });
 
   describe('Shops', () => {
+    it('POST /shops', () => {
+      return request(app.getHttpServer())
+        .post('/shops')
+        .set('Authorization', `Bearer ${user.access}`)
+        .send({ cardId: cards[0], name: 'Shop', x: 0, y: 0 })
+        .expect(201);
+    });
+
+    it('POST /shops/all', () => {
+      return request(app.getHttpServer())
+        .post('/shops/all')
+        .set('Authorization', `Bearer ${admin.access}`)
+        .send({
+          userId: user.user.id,
+          cardId: cards[0],
+          name: 'Shop',
+          x: 0,
+          y: 0,
+        })
+        .expect(201);
+    });
+
     it('GET /shops', () => {
       return request(app.getHttpServer())
         .get('/shops')
