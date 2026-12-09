@@ -472,7 +472,47 @@ describe('App', () => {
         .set('Authorization', `Bearer ${admin.access}`)
         .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
     });
+  });
 
+  describe('Rents', () => {
+    it('POST /rents', () => {
+      return request(app.getHttpServer())
+        .post('/rents')
+        .set('Authorization', `Bearer ${user.access}`)
+        .send({ plotId: plots[0], cardId: cards[0] })
+        .expect(201);
+    });
+
+    it('POST /rents/all', () => {
+      return request(app.getHttpServer())
+        .post('/rents/all')
+        .set('Authorization', `Bearer ${admin.access}`)
+        .send({ userId: user.user.id, plotId: plots[1], cardId: cards[0] })
+        .expect(201);
+    });
+
+    it('GET /rents', () => {
+      return request(app.getHttpServer())
+        .get('/rents')
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+    });
+
+    it('GET /rents/my', () => {
+      return request(app.getHttpServer())
+        .get('/rents/my')
+        .set('Authorization', `Bearer ${user.access}`)
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+    });
+
+    it('GET /rents/all', () => {
+      return request(app.getHttpServer())
+        .get('/rents/all')
+        .set('Authorization', `Bearer ${admin.access}`)
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+    });
+  });
+
+  describe('Plots', () => {
     it('PATCH /plots/:plotId', () => {
       return request(app.getHttpServer())
         .patch(`/plots/${plots[0]}`)
@@ -501,28 +541,6 @@ describe('App', () => {
         .delete(`/plots/all/${plots[1]}`)
         .set('Authorization', `Bearer ${admin.access}`)
         .expect(200);
-    });
-  });
-
-  describe('Rents', () => {
-    it('GET /rents', () => {
-      return request(app.getHttpServer())
-        .get('/rents')
-        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
-    });
-
-    it('GET /rents/my', () => {
-      return request(app.getHttpServer())
-        .get('/rents/my')
-        .set('Authorization', `Bearer ${user.access}`)
-        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
-    });
-
-    it('GET /rents/all', () => {
-      return request(app.getHttpServer())
-        .get('/rents/all')
-        .set('Authorization', `Bearer ${admin.access}`)
-        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
     });
   });
 });
