@@ -8,6 +8,7 @@ import { CardUser } from '../../features/cards/card-user.entity';
 import { Transaction } from '../../features/transactions/transaction.entity';
 import { Plot } from '../../features/plots/plot.entity';
 import { Rent } from '../../features/rents/rent.entity';
+import { Shop } from '../../features/shops/shop.entity';
 import { TransactionType } from '../../common/enums';
 
 export default class AppSeeder implements Seeder {
@@ -148,6 +149,15 @@ export default class AppSeeder implements Seeder {
       const rent = await rentFactory.make({ id, plot, user, card });
       rents.push(rent);
     }
+    const shopFactory = factoryManager.get(Shop);
+    const shops: Shop[] = [];
+    for (let i = 0; i < 20; i++) {
+      const id = i + 1;
+      const card = faker.helpers.arrayElement(cards);
+      const user = randomUserOf(card);
+      const shop = await shopFactory.make({ id, user, card });
+      shops.push(shop);
+    }
     await dataSource.getRepository(User).save(users);
     await dataSource.getRepository(Town).save(towns);
     await dataSource.getRepository(Card).save(cards);
@@ -155,5 +165,6 @@ export default class AppSeeder implements Seeder {
     await dataSource.getRepository(Transaction).save(transactions);
     await dataSource.getRepository(Plot).save(plots);
     await dataSource.getRepository(Rent).save(rents);
+    await dataSource.getRepository(Shop).save(shops);
   }
 }
