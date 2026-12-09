@@ -8,6 +8,8 @@ export const NOTIFICATION_TABS_MAP = {
   },
   rents: {
     create: 'my',
+    continue: 'my',
+    complete: 'my',
   },
   towns: {
     create: 'main',

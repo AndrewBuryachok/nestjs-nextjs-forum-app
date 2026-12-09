@@ -2,6 +2,7 @@ import {
   LuArrowDownLeft,
   LuArrowLeftRight,
   LuArrowUpRight,
+  LuCalendarDays,
   LuLandPlot,
 } from 'react-icons/lu';
 import SquareIcon from '@/components/square-icon';
@@ -17,6 +18,7 @@ export default function TransactionIcon(props: Props) {
     withdraw: <LuArrowUpRight />,
     transfer: <LuArrowLeftRight />,
     reserve_plot: <LuLandPlot />,
+    continue_rent: <LuCalendarDays />,
   }[props.type];
 
   return <SquareIcon>{icon}</SquareIcon>;
