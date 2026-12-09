@@ -1,6 +1,14 @@
 import { PAGE_TABS_MAP } from '@/config/navigation';
 import { Shop } from '../types';
 import { viewShopAction } from '../actions/view-shop-action';
+import {
+  editMyShopAction,
+  editUserShopAction,
+} from '../actions/edit-shop-action';
+import {
+  deleteMyShopAction,
+  deleteUserShopAction,
+} from '../actions/delete-shop-action';
 import CustomActions from '@/components/custom-actions';
 
 type Props = {
@@ -11,8 +19,8 @@ type Props = {
 export default function ShopsActions(props: Props) {
   const actions = {
     main: [],
-    my: [],
-    all: [],
+    my: [editMyShopAction, deleteMyShopAction],
+    all: [editUserShopAction, deleteUserShopAction],
   }[props.tab];
 
   return (
