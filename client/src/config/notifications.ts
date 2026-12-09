@@ -13,6 +13,9 @@ export const NOTIFICATION_TABS_MAP = {
     remind: 'my',
     expire: 'my',
   },
+  shops: {
+    create: 'main',
+  },
   towns: {
     create: 'main',
   },
