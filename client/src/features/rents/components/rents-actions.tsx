@@ -1,6 +1,14 @@
 import { PAGE_TABS_MAP } from '@/config/navigation';
 import { Rent } from '../types';
 import { viewRentAction } from '../actions/view-rent-action';
+import {
+  continueMyRentAction,
+  continueUserRentAction,
+} from '../actions/continue-rent-action';
+import {
+  completeMyRentAction,
+  completeUserRentAction,
+} from '../actions/complete-rent-action';
 import CustomActions from '@/components/custom-actions';
 
 type Props = {
@@ -11,8 +19,8 @@ type Props = {
 export default function RentsActions(props: Props) {
   const actions = {
     main: [],
-    my: [],
-    all: [],
+    my: [continueMyRentAction, completeMyRentAction],
+    all: [continueUserRentAction, completeUserRentAction],
   }[props.tab];
 
   return (
