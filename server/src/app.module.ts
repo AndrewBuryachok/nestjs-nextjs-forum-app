@@ -15,6 +15,7 @@ import { TransactionsModule } from './features/transactions/transactions.module'
 import { PlotsModule } from './features/plots/plots.module';
 import { RentsModule } from './features/rents/rents.module';
 import { ShopsModule } from './features/shops/shops.module';
+import { ProductsModule } from './features/products/products.module';
 import { AtGuard, RolesGuard } from './common/guards';
 
 @Module({
@@ -52,6 +53,7 @@ import { AtGuard, RolesGuard } from './common/guards';
     PlotsModule,
     RentsModule,
     ShopsModule,
+    ProductsModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: AtGuard },
