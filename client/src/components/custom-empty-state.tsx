@@ -6,6 +6,7 @@ import {
   LuCalendarDays,
   LuCreditCard,
   LuLandPlot,
+  LuShoppingCart,
   LuStore,
   LuUsers,
 } from 'react-icons/lu';
@@ -23,6 +24,7 @@ export default function CustomEmptyState(props: Props) {
     cards: <LuCreditCard />,
     notifications: <LuBellOff />,
     plots: <LuLandPlot />,
+    products: <LuShoppingCart />,
     rents: <LuCalendarDays />,
     shops: <LuStore />,
     towns: <LuBuilding />,

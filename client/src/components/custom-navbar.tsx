@@ -24,7 +24,11 @@ export default function CustomNavbar() {
       icon: <LuLandPlot />,
       links: [{ page: 'plots' }, { page: 'rents' }],
     },
-    { page: 'trade', icon: <LuStore />, links: [{ page: 'shops' }] },
+    {
+      page: 'trade',
+      icon: <LuStore />,
+      links: [{ page: 'products' }, { page: 'shops' }],
+    },
     { page: 'users', icon: <LuUsers /> },
   ];
 
