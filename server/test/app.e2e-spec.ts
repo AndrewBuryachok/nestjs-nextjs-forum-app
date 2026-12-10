@@ -10,7 +10,7 @@ import { MqttService } from '../src/features/mqtt/mqtt.service';
 import { User } from '../src/features/users/user.entity';
 import { Tokens } from '../src/common/interfaces';
 import { hashData } from '../src/common/utils';
-import { Role } from '../src/common/enums';
+import { Item, Role, Unit } from '../src/common/enums';
 
 describe('App', () => {
   let app: INestApplication<App>;
@@ -631,7 +631,62 @@ describe('App', () => {
         .get(`/shops/${user.user.id}/select`)
         .expect((res) => expect(res.body.length).toBeGreaterThan(0));
     });
+  });
 
+  describe('Products', () => {
+    it('POST /products', () => {
+      return request(app.getHttpServer())
+        .post('/products')
+        .set('Authorization', `Bearer ${user.access}`)
+        .send({
+          shopId: shops[0],
+          item: Item.STONE,
+          description: '',
+          amount: 64,
+          unit: Unit.PIECE,
+          price: 10,
+        })
+        .expect(201);
+    });
+
+    it('POST /products/all', () => {
+      return request(app.getHttpServer())
+        .post('/products/all')
+        .set('Authorization', `Bearer ${admin.access}`)
+        .send({
+          userId: user.user.id,
+          shopId: shops[0],
+          item: Item.STONE,
+          description: '',
+          amount: 64,
+          unit: Unit.PIECE,
+          price: 10,
+        })
+        .expect(201);
+    });
+
+    it('GET /products', () => {
+      return request(app.getHttpServer())
+        .get('/products')
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+    });
+
+    it('GET /products/my', () => {
+      return request(app.getHttpServer())
+        .get('/products/my')
+        .set('Authorization', `Bearer ${user.access}`)
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+    });
+
+    it('GET /products/all', () => {
+      return request(app.getHttpServer())
+        .get('/products/all')
+        .set('Authorization', `Bearer ${admin.access}`)
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+    });
+  });
+
+  describe('Shops', () => {
     it('PATCH /shops/:shopId', () => {
       return request(app.getHttpServer())
         .patch(`/shops/${shops[0]}`)
@@ -660,28 +715,6 @@ describe('App', () => {
         .delete(`/shops/all/${shops[1]}`)
         .set('Authorization', `Bearer ${admin.access}`)
         .expect(200);
-    });
-  });
-
-  describe('Products', () => {
-    it('GET /products', () => {
-      return request(app.getHttpServer())
-        .get('/products')
-        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
-    });
-
-    it('GET /products/my', () => {
-      return request(app.getHttpServer())
-        .get('/products/my')
-        .set('Authorization', `Bearer ${user.access}`)
-        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
-    });
-
-    it('GET /products/all', () => {
-      return request(app.getHttpServer())
-        .get('/products/all')
-        .set('Authorization', `Bearer ${admin.access}`)
-        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
     });
   });
 });
