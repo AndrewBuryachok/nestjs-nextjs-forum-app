@@ -6,6 +6,9 @@ export const NOTIFICATION_TABS_MAP = {
   plots: {
     create: 'main',
   },
+  products: {
+    create: 'main',
+  },
   rents: {
     create: 'my',
     continue: 'my',
