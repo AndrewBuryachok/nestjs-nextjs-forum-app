@@ -11,4 +11,5 @@ export enum Notification {
   REMIND_RENT = 'remind rents',
   EXPIRE_RENT = 'expire rents',
   CREATE_SHOP = 'create shops',
+  CREATE_PRODUCT = 'create products',
 }
