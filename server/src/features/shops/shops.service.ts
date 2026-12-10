@@ -5,10 +5,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Brackets, Repository, SelectQueryBuilder } from 'typeorm';
+import { Brackets, IsNull, Repository, SelectQueryBuilder } from 'typeorm';
+import { Transactional } from 'typeorm-transactional';
 import { Shop } from './shop.entity';
 import { MqttService } from '../mqtt/mqtt.service';
 import { CardsService } from '../cards/cards.service';
+import { Product } from '../products/product.entity';
 import { CreateShopWithUserDto, EditShopDto } from './shop.dto';
 import { ShopError } from './shop-errors.enum';
 import { Request, Response } from '../../common/interfaces';
@@ -140,8 +142,13 @@ export class ShopsService {
     }
   }
 
+  @Transactional()
   private async delete(id: number): Promise<void> {
     try {
+      await this.shopsRepository.manager.softDelete(Product, {
+        shopId: id,
+        deletedAt: IsNull(),
+      });
       await this.shopsRepository.softDelete({ id });
     } catch (error) {
       throw new InternalServerErrorException(ShopError.DELETE_FAILED);
