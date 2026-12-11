@@ -10,6 +10,7 @@ import { Plot } from '../../features/plots/plot.entity';
 import { Rent } from '../../features/rents/rent.entity';
 import { Shop } from '../../features/shops/shop.entity';
 import { Product } from '../../features/products/product.entity';
+import { Locker } from '../../features/lockers/locker.entity';
 import { TransactionType } from '../../common/enums';
 
 export default class AppSeeder implements Seeder {
@@ -168,6 +169,14 @@ export default class AppSeeder implements Seeder {
       const product = await productFactory.make({ id, shop, user });
       products.push(product);
     }
+    const lockerFactory = factoryManager.get(Locker);
+    const lockers: Locker[] = [];
+    for (let i = 0; i < 20; i++) {
+      const id = i + 1;
+      const user = faker.helpers.arrayElement(users);
+      const locker = await lockerFactory.make({ id, user });
+      lockers.push(locker);
+    }
     await dataSource.getRepository(User).save(users);
     await dataSource.getRepository(Town).save(towns);
     await dataSource.getRepository(Card).save(cards);
@@ -177,5 +186,6 @@ export default class AppSeeder implements Seeder {
     await dataSource.getRepository(Rent).save(rents);
     await dataSource.getRepository(Shop).save(shops);
     await dataSource.getRepository(Product).save(products);
+    await dataSource.getRepository(Locker).save(lockers);
   }
 }
