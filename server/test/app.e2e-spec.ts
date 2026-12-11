@@ -763,6 +763,22 @@ describe('App', () => {
   });
 
   describe('Lockers', () => {
+    it('POST /lockers', () => {
+      return request(app.getHttpServer())
+        .post('/lockers')
+        .set('Authorization', `Bearer ${user.access}`)
+        .send({ name: 'Locker', x: 0, y: 0 })
+        .expect(201);
+    });
+
+    it('POST /lockers/all', () => {
+      return request(app.getHttpServer())
+        .post('/lockers/all')
+        .set('Authorization', `Bearer ${admin.access}`)
+        .send({ userId: user.user.id, name: 'Locker', x: 0, y: 0 })
+        .expect(201);
+    });
+
     it('GET /lockers', () => {
       return request(app.getHttpServer())
         .get('/lockers')
