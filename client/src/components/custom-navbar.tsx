@@ -2,6 +2,7 @@ import { Stack } from '@chakra-ui/react';
 import {
   LuBuilding,
   LuLandPlot,
+  LuMailbox,
   LuStore,
   LuUsers,
   LuWallet,
@@ -29,6 +30,7 @@ export default function CustomNavbar() {
       icon: <LuStore />,
       links: [{ page: 'products' }, { page: 'shops' }],
     },
+    { page: 'mail', icon: <LuMailbox />, links: [{ page: 'lockers' }] },
     { page: 'users', icon: <LuUsers /> },
   ];
 
