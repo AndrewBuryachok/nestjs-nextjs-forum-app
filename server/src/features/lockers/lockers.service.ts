@@ -1,10 +1,15 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, Repository, SelectQueryBuilder } from 'typeorm';
 import { Locker } from './locker.entity';
 import { MqttService } from '../mqtt/mqtt.service';
 import { UsersService } from '../users/users.service';
-import { CreateLockerWithUserDto } from './locker.dto';
+import { CreateLockerWithUserDto, EditLockerDto } from './locker.dto';
 import { LockerError } from './locker-errors.enum';
 import { Request, Response } from '../../common/interfaces';
 import { Notification } from '../../common/enums';
@@ -48,6 +53,67 @@ export class LockersService {
     );
   }
 
+  async editMyLocker(
+    myId: number,
+    lockerId: number,
+    dto: EditLockerDto,
+  ): Promise<void> {
+    const locker = await this.throwIfNotLockerOwner(lockerId, myId);
+    await this.editLocker(locker, dto);
+  }
+
+  async editUserLocker(lockerId: number, dto: EditLockerDto): Promise<void> {
+    const locker = await this.throwIfLockerNotFound(lockerId);
+    await this.editLocker(locker, dto);
+  }
+
+  private async editLocker(locker: Locker, dto: EditLockerDto): Promise<void> {
+    await this.edit(locker.id, dto);
+  }
+
+  async deleteMyLocker(myId: number, lockerId: number): Promise<void> {
+    const locker = await this.throwIfNotLockerOwner(lockerId, myId);
+    await this.deleteLocker(locker);
+  }
+
+  async deleteUserLocker(lockerId: number): Promise<void> {
+    const locker = await this.throwIfLockerNotFound(lockerId);
+    await this.deleteLocker(locker);
+  }
+
+  private async deleteLocker(locker: Locker): Promise<void> {
+    await this.delete(locker.id);
+    this.mqttService.unpublishNotification(
+      locker.userId,
+      0,
+      locker.id,
+      Notification.CREATE_LOCKER,
+    );
+  }
+
+  async throwIfLockerNotFound(lockerId: number): Promise<Locker> {
+    const locker = await this.findLockerById(lockerId);
+    if (!locker) {
+      throw new NotFoundException(LockerError.NOT_FOUND);
+    }
+    return locker;
+  }
+
+  async throwIfNotLockerOwner(
+    lockerId: number,
+    userId: number,
+  ): Promise<Locker> {
+    const locker = await this.throwIfLockerNotFound(lockerId);
+    if (locker.userId !== userId) {
+      throw new ForbiddenException(LockerError.NOT_OWNER);
+    }
+    return locker;
+  }
+
+  private findLockerById(id: number): Promise<Locker | null> {
+    return this.lockersRepository.findOneBy({ id });
+  }
+
   private async create(dto: CreateLockerWithUserDto): Promise<Locker> {
     try {
       const locker = this.lockersRepository.create({
@@ -60,6 +126,25 @@ export class LockersService {
       return locker;
     } catch (error) {
       throw new InternalServerErrorException(LockerError.CREATE_FAILED);
+    }
+  }
+
+  private async edit(id: number, dto: EditLockerDto): Promise<void> {
+    try {
+      await this.lockersRepository.update(
+        { id },
+        { name: dto.name, x: dto.x, y: dto.y },
+      );
+    } catch (error) {
+      throw new InternalServerErrorException(LockerError.EDIT_FAILED);
+    }
+  }
+
+  private async delete(id: number): Promise<void> {
+    try {
+      await this.lockersRepository.softDelete({ id });
+    } catch (error) {
+      throw new InternalServerErrorException(LockerError.DELETE_FAILED);
     }
   }
 
