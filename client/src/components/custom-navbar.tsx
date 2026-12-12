@@ -30,7 +30,11 @@ export default function CustomNavbar() {
       icon: <LuStore />,
       links: [{ page: 'products' }, { page: 'shops' }],
     },
-    { page: 'mail', icon: <LuMailbox />, links: [{ page: 'lockers' }] },
+    {
+      page: 'mail',
+      icon: <LuMailbox />,
+      links: [{ page: 'orders' }, { page: 'lockers' }],
+    },
     { page: 'users', icon: <LuUsers /> },
   ];
 
