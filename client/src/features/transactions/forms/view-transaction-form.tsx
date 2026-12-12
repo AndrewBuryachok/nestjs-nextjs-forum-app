@@ -51,7 +51,12 @@ export default function ViewTransactionForm(props: Props) {
       <Field.Root>
         <Field.Label>{t('columns.type')}</Field.Label>
         <InputGroup
-          startAddon={<TransactionIcon type={props.transaction.type} />}
+          startAddon={
+            <TransactionIcon
+              type={props.transaction.type}
+              item={props.transaction.item}
+            />
+          }
         >
           <Input
             readOnly

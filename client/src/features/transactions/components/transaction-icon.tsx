@@ -5,11 +5,14 @@ import {
   LuCalendarDays,
   LuLandPlot,
 } from 'react-icons/lu';
+import ItemImage from '@/components/item-image';
 import SquareIcon from '@/components/square-icon';
 import { TransactionType } from '@/constants/transaction-types';
+import { Item } from '@/constants/items';
 
 type Props = {
   type: TransactionType;
+  item?: Item;
 };
 
 export default function TransactionIcon(props: Props) {
@@ -21,5 +24,9 @@ export default function TransactionIcon(props: Props) {
     continue_rent: <LuCalendarDays />,
   }[props.type];
 
-  return <SquareIcon>{icon}</SquareIcon>;
+  return props.item ? (
+    <ItemImage item={props.item} />
+  ) : (
+    <SquareIcon>{icon}</SquareIcon>
+  );
 }
