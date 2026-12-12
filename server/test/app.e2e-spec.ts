@@ -806,7 +806,97 @@ describe('App', () => {
         .get('/lockers/all/select')
         .expect((res) => expect(res.body.length).toBeGreaterThan(0));
     });
+  });
 
+  describe('Orders', () => {
+    it('POST /orders', () => {
+      return request(app.getHttpServer())
+        .post('/orders')
+        .set('Authorization', `Bearer ${user.access}`)
+        .send({
+          lockerId: lockers[0],
+          cardId: cards[0],
+          item: Item.STONE,
+          description: '',
+          amount: 64,
+          unit: Unit.PIECE,
+          sum: 10,
+        })
+        .expect(201);
+    });
+
+    it('POST /orders', () => {
+      return request(app.getHttpServer())
+        .post('/orders')
+        .set('Authorization', `Bearer ${user.access}`)
+        .send({
+          lockerId: lockers[0],
+          cardId: cards[0],
+          item: Item.STONE,
+          description: '',
+          amount: 64,
+          unit: Unit.PIECE,
+          sum: 10,
+        })
+        .expect(201);
+    });
+
+    it('POST /orders/all', () => {
+      return request(app.getHttpServer())
+        .post('/orders/all')
+        .set('Authorization', `Bearer ${admin.access}`)
+        .send({
+          userId: user.user.id,
+          lockerId: lockers[0],
+          cardId: cards[0],
+          item: Item.STONE,
+          description: '',
+          amount: 64,
+          unit: Unit.PIECE,
+          sum: 10,
+        })
+        .expect(201);
+    });
+
+    it('POST /orders/all', () => {
+      return request(app.getHttpServer())
+        .post('/orders/all')
+        .set('Authorization', `Bearer ${admin.access}`)
+        .send({
+          userId: user.user.id,
+          lockerId: lockers[0],
+          cardId: cards[0],
+          item: Item.STONE,
+          description: '',
+          amount: 64,
+          unit: Unit.PIECE,
+          sum: 10,
+        })
+        .expect(201);
+    });
+
+    it('GET /orders', () => {
+      return request(app.getHttpServer())
+        .get('/orders')
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+    });
+
+    it('GET /orders/my', () => {
+      return request(app.getHttpServer())
+        .get('/orders/my')
+        .set('Authorization', `Bearer ${user.access}`)
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+    });
+
+    it('GET /orders/all', () => {
+      return request(app.getHttpServer())
+        .get('/orders/all')
+        .set('Authorization', `Bearer ${admin.access}`)
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+    });
+  });
+
+  describe('Lockers', () => {
     it('PATCH /lockers/:lockerId', () => {
       return request(app.getHttpServer())
         .patch(`/lockers/${lockers[0]}`)
@@ -835,28 +925,6 @@ describe('App', () => {
         .delete(`/lockers/all/${lockers[1]}`)
         .set('Authorization', `Bearer ${admin.access}`)
         .expect(200);
-    });
-  });
-
-  describe('Orders', () => {
-    it('GET /orders', () => {
-      return request(app.getHttpServer())
-        .get('/orders')
-        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
-    });
-
-    it('GET /orders/my', () => {
-      return request(app.getHttpServer())
-        .get('/orders/my')
-        .set('Authorization', `Bearer ${user.access}`)
-        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
-    });
-
-    it('GET /orders/all', () => {
-      return request(app.getHttpServer())
-        .get('/orders/all')
-        .set('Authorization', `Bearer ${admin.access}`)
-        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
     });
   });
 });
