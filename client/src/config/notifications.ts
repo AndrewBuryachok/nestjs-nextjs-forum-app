@@ -6,6 +6,9 @@ export const NOTIFICATION_TABS_MAP = {
   lockers: {
     create: 'main',
   },
+  orders: {
+    create: 'main',
+  },
   plots: {
     create: 'main',
   },
