@@ -1,17 +1,26 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, Repository, SelectQueryBuilder } from 'typeorm';
+import { Transactional } from 'typeorm-transactional';
 import { Order } from './order.entity';
+import { MqttService } from '../mqtt/mqtt.service';
 import { CardsService } from '../cards/cards.service';
+import { TransactionsService } from '../transactions/transactions.service';
+import { LockersService } from '../lockers/lockers.service';
+import { CreateOrderWithUserDto } from './order.dto';
+import { OrderError } from './order-errors.enum';
 import { Request, Response } from '../../common/interfaces';
-import { Status } from '../../common/enums';
+import { Notification, Status, TransactionType } from '../../common/enums';
 
 @Injectable()
 export class OrdersService {
   constructor(
     @InjectRepository(Order)
     private ordersRepository: Repository<Order>,
+    private mqttService: MqttService,
     private cardsService: CardsService,
+    private transactionsService: TransactionsService,
+    private lockersService: LockersService,
   ) {}
 
   async getMainOrders(req: Request): Promise<Response<Order>> {
@@ -41,6 +50,46 @@ export class OrdersService {
     const [data, total] =
       await this.getOrdersQueryBuilder(req).getManyAndCount();
     return { data, total };
+  }
+
+  @Transactional()
+  async createOrder(dto: CreateOrderWithUserDto): Promise<void> {
+    await this.lockersService.throwIfLockerNotFound(dto.lockerId);
+    await this.transactionsService.createDecreaseTransaction({
+      userId: dto.userId,
+      cardId: dto.cardId,
+      type: TransactionType.CREATE_ORDER,
+      sum: dto.sum,
+      description: dto.description,
+      item: dto.item,
+    });
+    const order = await this.create(dto);
+    this.mqttService.publishNotification(
+      dto.userId,
+      0,
+      order.id,
+      Notification.CREATE_ORDER,
+    );
+  }
+
+  private async create(dto: CreateOrderWithUserDto): Promise<Order> {
+    try {
+      const order = this.ordersRepository.create({
+        lockerId: dto.lockerId,
+        customerUserId: dto.userId,
+        customerCardId: dto.cardId,
+        item: dto.item,
+        description: dto.description,
+        amount: dto.amount,
+        unit: dto.unit,
+        sum: dto.sum,
+        status: Status.CREATED,
+      });
+      await this.ordersRepository.save(order);
+      return order;
+    } catch (error) {
+      throw new InternalServerErrorException(OrderError.CREATE_FAILED);
+    }
   }
 
   private async withIsFromAndIsTo(
