@@ -831,4 +831,26 @@ describe('App', () => {
         .expect(200);
     });
   });
+
+  describe('Orders', () => {
+    it('GET /orders', () => {
+      return request(app.getHttpServer())
+        .get('/orders')
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+    });
+
+    it('GET /orders/my', () => {
+      return request(app.getHttpServer())
+        .get('/orders/my')
+        .set('Authorization', `Bearer ${user.access}`)
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+    });
+
+    it('GET /orders/all', () => {
+      return request(app.getHttpServer())
+        .get('/orders/all')
+        .set('Authorization', `Bearer ${admin.access}`)
+        .expect((res) => expect(res.body.data.length).toBeGreaterThan(0));
+    });
+  });
 });

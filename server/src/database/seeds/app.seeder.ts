@@ -11,7 +11,8 @@ import { Rent } from '../../features/rents/rent.entity';
 import { Shop } from '../../features/shops/shop.entity';
 import { Product } from '../../features/products/product.entity';
 import { Locker } from '../../features/lockers/locker.entity';
-import { TransactionType } from '../../common/enums';
+import { Order } from '../../features/orders/order.entity';
+import { Status, TransactionType } from '../../common/enums';
 
 export default class AppSeeder implements Seeder {
   public async run(
@@ -177,6 +178,64 @@ export default class AppSeeder implements Seeder {
       const locker = await lockerFactory.make({ id, user });
       lockers.push(locker);
     }
+    const orderFactory = factoryManager.get(Order);
+    const orders: Order[] = [];
+    for (let i = 0; i < 40; i++) {
+      const id = i + 1;
+      const locker = faker.helpers.arrayElement(lockers);
+      const sum = faker.number.int({ min: 1, max: 10 });
+      const customerCard = faker.helpers.arrayElement(
+        cards.filter((card) => card.balance >= sum),
+      );
+      const courierCard = faker.helpers.arrayElement(cards);
+      const customerUser = randomUserOf(customerCard);
+      const courierUser = randomUserOf(courierCard);
+      const order = await orderFactory.make({
+        id,
+        locker,
+        customerUser,
+        customerCard,
+        sum,
+      });
+      customerCard.balance -= sum;
+      const transaction = await transactionFactory.make({
+        senderUser: customerUser,
+        senderCard: customerCard,
+        type: TransactionType.CREATE_ORDER,
+        sum,
+        description: order.description,
+        item: order.item,
+      });
+      transactions.push(transaction);
+      if (order.status !== Status.CREATED) {
+        order.courierUser = courierUser;
+        order.courierCard = courierCard;
+      }
+      if (order.status === Status.COMPLETED) {
+        const transaction = await transactionFactory.make({
+          receiverUser: customerUser,
+          receiverCard: customerCard,
+          type: TransactionType.COMPLETE_ORDER,
+          sum,
+          description: order.description,
+          item: order.item,
+        });
+        transactions.push(transaction);
+        courierCard.balance += sum;
+        const transfer = await transactionFactory.make({
+          senderUser: customerUser,
+          senderCard: customerCard,
+          receiverUser: courierUser,
+          receiverCard: courierCard,
+          type: TransactionType.EXECUTE_ORDER,
+          sum,
+          description: order.description,
+          item: order.item,
+        });
+        transactions.push(transfer);
+      }
+      orders.push(order);
+    }
     await dataSource.getRepository(User).save(users);
     await dataSource.getRepository(Town).save(towns);
     await dataSource.getRepository(Card).save(cards);
@@ -187,5 +246,6 @@ export default class AppSeeder implements Seeder {
     await dataSource.getRepository(Shop).save(shops);
     await dataSource.getRepository(Product).save(products);
     await dataSource.getRepository(Locker).save(lockers);
+    await dataSource.getRepository(Order).save(orders);
   }
 }

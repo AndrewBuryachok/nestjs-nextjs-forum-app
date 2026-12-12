@@ -17,6 +17,7 @@ import { RentsModule } from './features/rents/rents.module';
 import { ShopsModule } from './features/shops/shops.module';
 import { ProductsModule } from './features/products/products.module';
 import { LockersModule } from './features/lockers/lockers.module';
+import { OrdersModule } from './features/orders/orders.module';
 import { AtGuard, RolesGuard } from './common/guards';
 
 @Module({
@@ -56,6 +57,7 @@ import { AtGuard, RolesGuard } from './common/guards';
     ShopsModule,
     ProductsModule,
     LockersModule,
+    OrdersModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: AtGuard },
