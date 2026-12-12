@@ -24,6 +24,7 @@ export default function TransactionsCard(props: Props) {
           <TransactionIconWithText
             type={props.transaction.type}
             description={props.transaction.description}
+            item={props.transaction.item}
           />
           <CurrencyText
             isFrom={props.transaction.isFrom}
