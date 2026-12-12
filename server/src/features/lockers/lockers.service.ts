@@ -1,18 +1,20 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Brackets, Repository, SelectQueryBuilder } from 'typeorm';
+import { Brackets, Not, Repository, SelectQueryBuilder } from 'typeorm';
 import { Locker } from './locker.entity';
 import { MqttService } from '../mqtt/mqtt.service';
 import { UsersService } from '../users/users.service';
+import { Order } from '../orders/order.entity';
 import { CreateLockerWithUserDto, EditLockerDto } from './locker.dto';
 import { LockerError } from './locker-errors.enum';
 import { Request, Response } from '../../common/interfaces';
-import { Notification } from '../../common/enums';
+import { Notification, Status } from '../../common/enums';
 
 @Injectable()
 export class LockersService {
@@ -82,6 +84,7 @@ export class LockersService {
   }
 
   private async deleteLocker(locker: Locker): Promise<void> {
+    await this.throwIfLockerHasOrder(locker.id);
     await this.delete(locker.id);
     this.mqttService.unpublishNotification(
       locker.userId,
@@ -108,6 +111,16 @@ export class LockersService {
       throw new ForbiddenException(LockerError.NOT_OWNER);
     }
     return locker;
+  }
+
+  async throwIfLockerHasOrder(lockerId: number): Promise<void> {
+    const order = await this.lockersRepository.manager.existsBy(Order, {
+      lockerId,
+      status: Not(Status.COMPLETED),
+    });
+    if (order) {
+      throw new BadRequestException(LockerError.HAS_ORDER);
+    }
   }
 
   private findLockerById(id: number): Promise<Locker | null> {

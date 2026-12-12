@@ -4,4 +4,9 @@ export enum TransactionType {
   TRANSFER = 'transfer',
   RESERVE_PLOT = 'reserve_plot',
   CONTINUE_RENT = 'continue_rent',
+  CREATE_ORDER = 'create_order',
+  EDIT_ORDER = 'edit_order',
+  DELETE_ORDER = 'delete_order',
+  EXECUTE_ORDER = 'execute_order',
+  COMPLETE_ORDER = 'complete_order',
 }
