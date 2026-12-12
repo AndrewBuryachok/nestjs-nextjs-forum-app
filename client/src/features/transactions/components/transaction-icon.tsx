@@ -22,6 +22,11 @@ export default function TransactionIcon(props: Props) {
     transfer: <LuArrowLeftRight />,
     reserve_plot: <LuLandPlot />,
     continue_rent: <LuCalendarDays />,
+    create_order: undefined,
+    edit_order: undefined,
+    delete_order: undefined,
+    execute_order: undefined,
+    complete_order: undefined,
   }[props.type];
 
   return props.item ? (
