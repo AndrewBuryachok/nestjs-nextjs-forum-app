@@ -5,10 +5,13 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Brackets, Repository, SelectQueryBuilder } from 'typeorm';
+import { Brackets, IsNull, Repository, SelectQueryBuilder } from 'typeorm';
+import { Transactional } from 'typeorm-transactional';
 import { Town } from './town.entity';
 import { MqttService } from '../mqtt/mqtt.service';
 import { UsersService } from '../users/users.service';
+import { ResidentsService } from '../residents/residents.service';
+import { Resident } from '../residents/resident.entity';
 import { CreateTownWithUserDto, EditTownDto } from './town.dto';
 import { TownError } from './town-errors.enum';
 import { Request, Response } from '../../common/interfaces';
@@ -21,6 +24,7 @@ export class TownsService {
     private townsRepository: Repository<Town>,
     private mqttService: MqttService,
     private usersService: UsersService,
+    private residentsService: ResidentsService,
   ) {}
 
   async getMainTowns(req: Request): Promise<Response<Town>> {
@@ -31,7 +35,8 @@ export class TownsService {
 
   async getMyTowns(myId: number, req: Request): Promise<Response<Town>> {
     const [data, total] = await this.getTownsQueryBuilder(req)
-      .andWhere('ownerUser.id = :myId', { myId })
+      .innerJoin('town.residents', 'residents')
+      .andWhere('residents.userId = :myId', { myId })
       .getManyAndCount();
     return { data, total };
   }
@@ -42,9 +47,12 @@ export class TownsService {
     return { data, total };
   }
 
+  @Transactional()
   async createTown(dto: CreateTownWithUserDto): Promise<void> {
     await this.usersService.throwIfUserNotFound(dto.userId);
+    await this.residentsService.throwIfResidentAlreadyIn(dto.userId);
     const town = await this.create(dto);
+    await this.residentsService.createResident(town.id, dto.userId);
     this.mqttService.publishNotification(
       dto.userId,
       0,
@@ -137,8 +145,13 @@ export class TownsService {
     }
   }
 
+  @Transactional()
   private async delete(id: number): Promise<void> {
     try {
+      await this.townsRepository.manager.softDelete(Resident, {
+        townId: id,
+        deletedAt: IsNull(),
+      });
       await this.townsRepository.softDelete({ id });
     } catch (error) {
       throw new InternalServerErrorException(TownError.DELETE_FAILED);
@@ -151,6 +164,7 @@ export class TownsService {
       .select(['town.id', 'town.name', 'town.x', 'town.y', 'town.createdAt'])
       .innerJoin('town.user', 'ownerUser')
       .addSelect(['ownerUser.id', 'ownerUser.nick', 'ownerUser.avatar'])
+      .loadRelationCountAndMap('town.residents', 'town.residents')
       .where(
         new Brackets(
           (qb) => req.id && qb.where('town.id = :id', { id: req.id }),

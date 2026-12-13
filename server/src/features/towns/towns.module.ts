@@ -2,11 +2,12 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Town } from './town.entity';
 import { UsersModule } from '../users/users.module';
+import { ResidentsModule } from '../residents/residents.module';
 import { TownsController } from './towns.controller';
 import { TownsService } from './towns.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Town]), UsersModule],
+  imports: [TypeOrmModule.forFeature([Town]), UsersModule, ResidentsModule],
   controllers: [TownsController],
   providers: [TownsService],
   exports: [TownsService],

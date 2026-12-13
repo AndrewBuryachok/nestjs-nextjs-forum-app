@@ -10,6 +10,7 @@ import { MqttModule } from './features/mqtt/mqtt.module';
 import { AuthModule } from './features/auth/auth.module';
 import { UsersModule } from './features/users/users.module';
 import { TownsModule } from './features/towns/towns.module';
+import { ResidentsModule } from './features/residents/residents.module';
 import { CardsModule } from './features/cards/cards.module';
 import { TransactionsModule } from './features/transactions/transactions.module';
 import { PlotsModule } from './features/plots/plots.module';
@@ -50,6 +51,7 @@ import { AtGuard, RolesGuard } from './common/guards';
     AuthModule,
     UsersModule,
     TownsModule,
+    ResidentsModule,
     CardsModule,
     TransactionsModule,
     PlotsModule,
