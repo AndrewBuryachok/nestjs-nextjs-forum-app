@@ -1,7 +1,16 @@
 import { PAGE_TABS_MAP } from '@/config/navigation';
 import { Order } from '../types';
 import { viewOrderAction } from '../actions/view-order-action';
+import {
+  editMyOrderAction,
+  editUserOrderAction,
+} from '../actions/edit-order-action';
+import {
+  deleteMyOrderAction,
+  deleteUserOrderAction,
+} from '../actions/delete-order-action';
 import CustomActions from '@/components/custom-actions';
+import { Status } from '@/constants/statuses';
 
 type Props = {
   tab: keyof typeof PAGE_TABS_MAP.orders;
@@ -9,10 +18,28 @@ type Props = {
 };
 
 export default function OrdersActions(props: Props) {
+  const myActions = (status: Status) => {
+    switch (status) {
+      case Status.CREATED:
+        return [editMyOrderAction, deleteMyOrderAction];
+      default:
+        return [];
+    }
+  };
+
+  const allActions = (status: Status) => {
+    switch (status) {
+      case Status.CREATED:
+        return [editUserOrderAction, deleteUserOrderAction];
+      default:
+        return [];
+    }
+  };
+
   const actions = {
     main: [],
-    my: [],
-    all: [],
+    my: myActions(props.order.status),
+    all: allActions(props.order.status),
   }[props.tab];
 
   return (
