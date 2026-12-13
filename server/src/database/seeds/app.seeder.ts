@@ -3,6 +3,7 @@ import { Seeder, SeederFactoryManager } from 'typeorm-extension';
 import { faker } from '@faker-js/faker';
 import { User } from '../../features/users/user.entity';
 import { Town } from '../../features/towns/town.entity';
+import { Resident } from '../../features/residents/resident.entity';
 import { Card } from '../../features/cards/card.entity';
 import { CardUser } from '../../features/cards/card-user.entity';
 import { Transaction } from '../../features/transactions/transaction.entity';
@@ -35,6 +36,22 @@ export default class AppSeeder implements Seeder {
       );
       const town = await townFactory.make({ id, user });
       towns.push(town);
+    }
+    const residentFactory = factoryManager.get(Resident);
+    const residents: Resident[] = [];
+    for (const town of towns) {
+      const resident = await residentFactory.make({ town, user: town.user });
+      residents.push(resident);
+    }
+    for (let i = 0; i < 5; i++) {
+      const town = faker.helpers.arrayElement(towns);
+      const user = faker.helpers.arrayElement(
+        users.filter(
+          (user) => !residents.find((resident) => resident.user.id === user.id),
+        ),
+      );
+      const resident = await residentFactory.make({ town, user });
+      residents.push(resident);
     }
     const cardFactory = factoryManager.get(Card);
     const cards: Card[] = [];
@@ -238,6 +255,7 @@ export default class AppSeeder implements Seeder {
     }
     await dataSource.getRepository(User).save(users);
     await dataSource.getRepository(Town).save(towns);
+    await dataSource.getRepository(Resident).save(residents);
     await dataSource.getRepository(Card).save(cards);
     await dataSource.getRepository(CardUser).save(cardsUsers);
     await dataSource.getRepository(Transaction).save(transactions);
