@@ -3,6 +3,7 @@ import { Town } from '../types';
 import EditTownForm from '../forms/edit-town-form';
 
 export const editTownFactory = (town: Town, isAll: boolean) => ({
+  userId: isAll ? 0 : town.user.id,
   action: 'edit',
   dialog: 'town',
   icon: <LuPencil />,
