@@ -9,6 +9,7 @@ export const NOTIFICATION_TABS_MAP = {
   orders: {
     create: 'main',
     take: 'my',
+    cancel: 'my',
   },
   plots: {
     create: 'main',
