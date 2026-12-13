@@ -13,7 +13,11 @@ import { MqttService } from '../mqtt/mqtt.service';
 import { CardsService } from '../cards/cards.service';
 import { TransactionsService } from '../transactions/transactions.service';
 import { LockersService } from '../lockers/lockers.service';
-import { CreateOrderWithUserDto, EditOrderDto } from './order.dto';
+import {
+  CreateOrderWithUserDto,
+  EditOrderDto,
+  TakeOrderWithUserDto,
+} from './order.dto';
 import { OrderError } from './order-errors.enum';
 import { Request, Response } from '../../common/interfaces';
 import { Notification, Status, TransactionType } from '../../common/enums';
@@ -148,6 +152,25 @@ export class OrdersService {
     );
   }
 
+  async takeOrder(orderId: number, dto: TakeOrderWithUserDto): Promise<void> {
+    await this.cardsService.throwIfNotCardUser(dto.cardId, dto.userId);
+    const order = await this.throwIfOrderNotFound(orderId);
+    this.throwIfOrderNotCreated(order);
+    await this.take(orderId, dto);
+    this.mqttService.publishNotification(
+      dto.userId,
+      order.customerUserId,
+      orderId,
+      Notification.TAKE_ORDER,
+    );
+    this.mqttService.unpublishNotification(
+      order.customerUserId,
+      0,
+      orderId,
+      Notification.CREATE_ORDER,
+    );
+  }
+
   async throwIfOrderNotFound(orderId: number): Promise<Order> {
     const order = await this.findOrderById(orderId);
     if (!order) {
@@ -241,6 +264,21 @@ export class OrdersService {
       await this.ordersRepository.softDelete({ id });
     } catch (error) {
       throw new InternalServerErrorException(OrderError.DELETE_FAILED);
+    }
+  }
+
+  private async take(id: number, dto: TakeOrderWithUserDto): Promise<void> {
+    try {
+      await this.ordersRepository.update(
+        { id },
+        {
+          courierUserId: dto.userId,
+          courierCardId: dto.cardId,
+          status: Status.TAKEN,
+        },
+      );
+    } catch (error) {
+      throw new InternalServerErrorException(OrderError.TAKE_FAILED);
     }
   }
 
