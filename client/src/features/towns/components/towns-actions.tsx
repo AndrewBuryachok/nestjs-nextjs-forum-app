@@ -1,6 +1,7 @@
 import { PAGE_TABS_MAP } from '@/config/navigation';
 import { Town } from '../types';
 import { viewTownAction } from '../actions/view-town-action';
+import { viewTownResidentsAction } from '../actions/view-town-residents-action';
 import {
   editMyTownAction,
   editUserTownAction,
@@ -25,7 +26,9 @@ export default function TownsActions(props: Props) {
 
   return (
     <CustomActions
-      actions={[viewTownAction, ...actions].map((action) => action(props.town))}
+      actions={[viewTownAction, viewTownResidentsAction, ...actions].map(
+        (action) => action(props.town),
+      )}
     />
   );
 }

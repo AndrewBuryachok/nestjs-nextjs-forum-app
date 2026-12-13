@@ -4,6 +4,7 @@ import DeleteTownForm from '../forms/delete-town-form';
 
 export const deleteTownFactory = (town: Town, isAll: boolean) => ({
   danger: true,
+  userId: isAll ? 0 : town.user.id,
   action: 'delete',
   dialog: 'town',
   icon: <LuTrash2 />,
