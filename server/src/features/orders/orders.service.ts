@@ -219,6 +219,46 @@ export class OrdersService {
     );
   }
 
+  async completeMyOrder(myId: number, orderId: number): Promise<void> {
+    const order = await this.throwIfNotOrderCustomer(orderId, myId);
+    await this.completeOrder(order);
+  }
+
+  async completeUserOrder(orderId: number): Promise<void> {
+    const order = await this.throwIfOrderNotFound(orderId);
+    await this.completeOrder(order);
+  }
+
+  @Transactional()
+  private async completeOrder(order: Order): Promise<void> {
+    this.throwIfOrderNotExecuted(order);
+    await this.transactionsService.createIncreaseTransaction({
+      userId: order.customerUserId,
+      cardId: order.customerCardId,
+      type: TransactionType.COMPLETE_ORDER,
+      sum: order.sum,
+      description: order.description,
+      item: order.item,
+    });
+    await this.transactionsService.createTransferTransaction({
+      senderUserId: order.customerUserId,
+      senderCardId: order.customerCardId,
+      receiverUserId: order.courierUserId!,
+      receiverCardId: order.courierCardId!,
+      type: TransactionType.EXECUTE_ORDER,
+      sum: order.sum,
+      description: order.description,
+      item: order.item,
+    });
+    await this.complete(order.id);
+    this.mqttService.publishNotification(
+      order.customerUserId,
+      order.courierUserId!,
+      order.id,
+      Notification.COMPLETE_ORDER,
+    );
+  }
+
   async throwIfOrderNotFound(orderId: number): Promise<Order> {
     const order = await this.findOrderById(orderId);
     if (!order) {
@@ -279,6 +319,13 @@ export class OrdersService {
   private throwIfOrderAlreadyExecuted(order: Order): void {
     if (order.status === Status.EXECUTED) {
       throw new BadRequestException(OrderError.ALREADY_EXECUTED);
+    }
+  }
+
+  private throwIfOrderNotExecuted(order: Order): void {
+    this.throwIfOrderAlreadyCompleted(order);
+    if (order.status !== Status.EXECUTED) {
+      throw new BadRequestException(OrderError.NOT_EXECUTED);
     }
   }
 
@@ -368,6 +415,14 @@ export class OrdersService {
       await this.ordersRepository.update({ id }, { status: Status.EXECUTED });
     } catch (error) {
       throw new InternalServerErrorException(OrderError.EXECUTE_FAILED);
+    }
+  }
+
+  private async complete(id: number): Promise<void> {
+    try {
+      await this.ordersRepository.update({ id }, { status: Status.COMPLETED });
+    } catch (error) {
+      throw new InternalServerErrorException(OrderError.COMPLETE_FAILED);
     }
   }
 

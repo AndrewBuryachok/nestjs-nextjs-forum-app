@@ -2,6 +2,7 @@ export enum OrderError {
   ALREADY_TAKEN = 'Замовлення вже взято',
   NOT_TAKEN = 'Замовлення не взято',
   ALREADY_EXECUTED = 'Замовлення вже виконано',
+  NOT_EXECUTED = 'Замовлення не виконано',
   ALREADY_COMPLETED = 'Замовлення вже завершено',
   NOT_CUSTOMER = 'Ви не замовник замовлення',
   NOT_COURIER = "Ви не кур'єр замовлення",
@@ -12,4 +13,5 @@ export enum OrderError {
   TAKE_FAILED = 'Не вдалося взяти замовлення',
   CANCEL_FAILED = 'Не вдалося скасувати замовлення',
   EXECUTE_FAILED = 'Не вдалося виконати замовлення',
+  COMPLETE_FAILED = 'Не вдалося завершити замовлення',
 }
