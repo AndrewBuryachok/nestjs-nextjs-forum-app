@@ -16,4 +16,5 @@ export enum Notification {
   CREATE_ORDER = 'create orders',
   TAKE_ORDER = 'take orders',
   CANCEL_ORDER = 'cancel orders',
+  EXECUTE_ORDER = 'execute orders',
 }
