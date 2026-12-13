@@ -10,6 +10,10 @@ import {
   cancelUserOrderAction,
 } from '../actions/cancel-order-action';
 import {
+  executeMyOrderAction,
+  executeUserOrderAction,
+} from '../actions/execute-order-action';
+import {
   editMyOrderAction,
   editUserOrderAction,
 } from '../actions/edit-order-action';
@@ -31,7 +35,7 @@ export default function OrdersActions(props: Props) {
       case Status.CREATED:
         return [editMyOrderAction, deleteMyOrderAction];
       case Status.TAKEN:
-        return [cancelMyOrderAction];
+        return [executeMyOrderAction, cancelMyOrderAction];
       default:
         return [];
     }
@@ -46,7 +50,7 @@ export default function OrdersActions(props: Props) {
           deleteUserOrderAction,
         ];
       case Status.TAKEN:
-        return [cancelUserOrderAction];
+        return [executeUserOrderAction, cancelUserOrderAction];
       default:
         return [];
     }
