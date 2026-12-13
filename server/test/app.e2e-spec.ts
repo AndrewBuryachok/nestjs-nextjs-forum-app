@@ -968,6 +968,36 @@ describe('App', () => {
         .set('Authorization', `Bearer ${admin.access}`)
         .expect(201);
     });
+
+    it('POST /orders/:orderId/take', () => {
+      return request(app.getHttpServer())
+        .post(`/orders/${orders[2]}/take`)
+        .set('Authorization', `Bearer ${user.access}`)
+        .send({ cardId: cards[0] })
+        .expect(201);
+    });
+
+    it('POST /orders/all/:orderId/take', () => {
+      return request(app.getHttpServer())
+        .post(`/orders/all/${orders[3]}/take`)
+        .set('Authorization', `Bearer ${admin.access}`)
+        .send({ userId: user.user.id, cardId: cards[0] })
+        .expect(201);
+    });
+
+    it('POST /orders/:orderId/execute', () => {
+      return request(app.getHttpServer())
+        .post(`/orders/${orders[2]}/execute`)
+        .set('Authorization', `Bearer ${user.access}`)
+        .expect(201);
+    });
+
+    it('POST /orders/all/:orderId/execute', () => {
+      return request(app.getHttpServer())
+        .post(`/orders/all/${orders[3]}/execute`)
+        .set('Authorization', `Bearer ${admin.access}`)
+        .expect(201);
+    });
   });
 
   describe('Lockers', () => {
