@@ -171,6 +171,33 @@ export class OrdersService {
     );
   }
 
+  async cancelMyOrder(myId: number, orderId: number): Promise<void> {
+    const order = await this.throwIfNotOrderCourier(orderId, myId);
+    await this.cancelOrder(order);
+  }
+
+  async cancelUserOrder(orderId: number): Promise<void> {
+    const order = await this.throwIfOrderNotFound(orderId);
+    await this.cancelOrder(order);
+  }
+
+  private async cancelOrder(order: Order): Promise<void> {
+    this.throwIfOrderNotTaken(order);
+    await this.cancel(order.id);
+    this.mqttService.publishNotification(
+      order.courierUserId!,
+      order.customerUserId,
+      order.id,
+      Notification.CANCEL_ORDER,
+    );
+    this.mqttService.publishNotification(
+      order.customerUserId,
+      0,
+      order.id,
+      Notification.CREATE_ORDER,
+    );
+  }
+
   async throwIfOrderNotFound(orderId: number): Promise<Order> {
     const order = await this.findOrderById(orderId);
     if (!order) {
@@ -194,6 +221,20 @@ export class OrdersService {
     return order;
   }
 
+  async throwIfNotOrderCourier(
+    orderId: number,
+    userId: number,
+  ): Promise<Order> {
+    const order = await this.throwIfOrderNotFound(orderId);
+    const isCardUser =
+      !!order.courierCardId &&
+      (await this.cardsService.isCardUser(order.courierCardId, userId));
+    if (!isCardUser) {
+      throw new ForbiddenException(OrderError.NOT_COURIER);
+    }
+    return order;
+  }
+
   private throwIfOrderNotCreated(order: Order): void {
     this.throwIfOrderAlreadyTaken(order);
     this.throwIfOrderAlreadyExecuted(order);
@@ -203,6 +244,14 @@ export class OrdersService {
   private throwIfOrderAlreadyTaken(order: Order): void {
     if (order.status === Status.TAKEN) {
       throw new BadRequestException(OrderError.ALREADY_TAKEN);
+    }
+  }
+
+  private throwIfOrderNotTaken(order: Order): void {
+    this.throwIfOrderAlreadyExecuted(order);
+    this.throwIfOrderAlreadyCompleted(order);
+    if (order.status !== Status.TAKEN) {
+      throw new BadRequestException(OrderError.NOT_TAKEN);
     }
   }
 
@@ -279,6 +328,17 @@ export class OrdersService {
       );
     } catch (error) {
       throw new InternalServerErrorException(OrderError.TAKE_FAILED);
+    }
+  }
+
+  private async cancel(id: number): Promise<void> {
+    try {
+      await this.ordersRepository.update(
+        { id },
+        { courierUserId: null, courierCardId: null, status: Status.CREATED },
+      );
+    } catch (error) {
+      throw new InternalServerErrorException(OrderError.CANCEL_FAILED);
     }
   }
 

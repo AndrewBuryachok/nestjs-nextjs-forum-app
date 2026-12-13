@@ -954,6 +954,20 @@ describe('App', () => {
         .send({ userId: user.user.id, cardId: cards[0] })
         .expect(201);
     });
+
+    it('POST /orders/:orderId/cancel', () => {
+      return request(app.getHttpServer())
+        .post(`/orders/${orders[2]}/cancel`)
+        .set('Authorization', `Bearer ${user.access}`)
+        .expect(201);
+    });
+
+    it('POST /orders/all/:orderId/cancel', () => {
+      return request(app.getHttpServer())
+        .post(`/orders/all/${orders[3]}/cancel`)
+        .set('Authorization', `Bearer ${admin.access}`)
+        .expect(201);
+    });
   });
 
   describe('Lockers', () => {
