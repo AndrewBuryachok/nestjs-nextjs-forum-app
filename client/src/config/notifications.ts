@@ -1,7 +1,13 @@
 export const NOTIFICATION_TABS_MAP = {
+  applications: {
+    create: 'received',
+  },
   cards: {
     add: 'my',
     remove: 'my',
+  },
+  invitations: {
+    create: 'received',
   },
   lockers: {
     create: 'main',
