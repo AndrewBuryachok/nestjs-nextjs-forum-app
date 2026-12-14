@@ -2,8 +2,10 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
+import { Resident } from '../residents/resident.entity';
 import { Role } from '../../common/enums';
 
 @Entity('users')
@@ -34,4 +36,7 @@ export class User {
 
   @CreateDateColumn({ type: 'timestamptz', name: 'online_at' })
   onlineAt: Date;
+
+  @OneToMany(() => Resident, (resident) => resident.user)
+  residents: Resident[];
 }

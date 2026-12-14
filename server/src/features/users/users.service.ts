@@ -259,13 +259,29 @@ export class UsersService {
   private getUsersQueryBuilder(req: Request): SelectQueryBuilder<User> {
     return this.usersRepository
       .createQueryBuilder('user')
+      .leftJoin('user.residents', 'resident')
+      .leftJoinAndMapOne(
+        'user.town',
+        'towns',
+        'town',
+        'town.id = resident.townId',
+      )
+      .leftJoin('town.user', 'ownerUser')
       .select([
         'user.id',
         'user.nick',
         'user.avatar',
         'user.roles',
+        'user.isOnline',
         'user.createdAt',
         'user.onlineAt',
+        'town.id',
+        'town.name',
+        'town.x',
+        'town.y',
+        'ownerUser.id',
+        'ownerUser.nick',
+        'ownerUser.avatar',
       ])
       .where(
         new Brackets(
