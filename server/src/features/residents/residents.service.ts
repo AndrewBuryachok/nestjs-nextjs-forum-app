@@ -55,6 +55,18 @@ export class ResidentsService {
     await this.delete(resident.id);
   }
 
+  async leaveTown(myId: number): Promise<void> {
+    const resident = await this.residentsRepository.findOne({
+      relations: { town: true },
+      where: { userId: myId },
+    });
+    if (!resident) {
+      throw new BadRequestException(ResidentError.NOT_RESIDENT);
+    }
+    this.throwIfResidentIsOwner(myId, resident.town.userId);
+    await this.delete(resident.id);
+  }
+
   async throwIfResidentAlreadyIn(userId: number): Promise<void> {
     const resident = await this.residentsRepository.findOneBy({ userId });
     if (resident) {
