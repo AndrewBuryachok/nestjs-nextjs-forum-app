@@ -1,5 +1,6 @@
 import { PAGE_TABS_MAP } from '@/config/navigation';
 import CustomPage from '@/components/custom-page';
+import ApplicationsAction from './applications-action';
 import SentApplicationsGallery from './sent-applications-gallery';
 import ReceivedApplicationsGallery from './received-applications-gallery';
 
@@ -13,6 +14,7 @@ export default function ApplicationsPage(props: Props) {
     <CustomPage
       page='applications'
       tab={props.tab}
+      action={<ApplicationsAction tab={props.tab} />}
       gallery={
         props.tab === 'sent' ? (
           <SentApplicationsGallery
