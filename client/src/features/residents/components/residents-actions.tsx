@@ -1,6 +1,7 @@
 import { PAGE_TABS_MAP } from '@/config/navigation';
 import { User } from '../../users/types';
 import { viewUserAction } from '@/features/users/actions/view-user-action';
+import { kickResidentAction } from '../actions/kick-resident-action';
 import CustomActions from '@/components/custom-actions';
 
 type Props = {
@@ -10,7 +11,7 @@ type Props = {
 
 export default function ResidentsActions(props: Props) {
   const actions = {
-    my: [],
+    my: [kickResidentAction],
   }[props.tab];
 
   return (
