@@ -6,6 +6,7 @@ import { Town } from '../../features/towns/town.entity';
 import { Resident } from '../../features/residents/resident.entity';
 import { Invitation } from '../../features/invitations/invitation.entity';
 import { Application } from '../../features/applications/application.entity';
+import { TownChunk } from '../../features/towns/town-chunk.entity';
 import { Card } from '../../features/cards/card.entity';
 import { CardUser } from '../../features/cards/card-user.entity';
 import { Transaction } from '../../features/transactions/transaction.entity';
@@ -61,6 +62,20 @@ export default class AppSeeder implements Seeder {
       for (const user of u) {
         const application = await applicationFactory.make({ town, user });
         applications.push(application);
+      }
+    }
+    const townChunkFactory = factoryManager.get(TownChunk);
+    const townsChunks: TownChunk[] = [];
+    for (const town of towns) {
+      for (let i = -1; i <= 1; i++) {
+        for (let j = -1; j <= 1; j++) {
+          if (faker.datatype.boolean()) {
+            const x = Math.floor(town.x / 16) + i;
+            const y = Math.floor(town.y / 16) + j;
+            const townChunk = await townChunkFactory.make({ town, x, y });
+            townsChunks.push(townChunk);
+          }
+        }
       }
     }
     for (let i = 0; i < 5; i++) {
@@ -278,6 +293,7 @@ export default class AppSeeder implements Seeder {
     await dataSource.getRepository(Resident).save(residents);
     await dataSource.getRepository(Invitation).save(invitations);
     await dataSource.getRepository(Application).save(applications);
+    await dataSource.getRepository(TownChunk).save(townsChunks);
     await dataSource.getRepository(Card).save(cards);
     await dataSource.getRepository(CardUser).save(cardsUsers);
     await dataSource.getRepository(Transaction).save(transactions);
