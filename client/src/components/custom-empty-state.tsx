@@ -30,6 +30,7 @@ export default function CustomEmptyState(props: Props) {
     plots: <LuLandPlot />,
     products: <LuShoppingCart />,
     rents: <LuCalendarDays />,
+    residents: <LuUsers />,
     shops: <LuStore />,
     towns: <LuBuilding />,
     transactions: <LuBanknote />,

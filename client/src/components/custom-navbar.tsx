@@ -11,7 +11,11 @@ import NavbarLink from './navbar-link';
 
 export default function CustomNavbar() {
   const links = [
-    { page: 'towns', icon: <LuBuilding />, links: [{ page: 'towns' }] },
+    {
+      page: 'towns',
+      icon: <LuBuilding />,
+      links: [{ page: 'towns' }, { page: 'residents', tab: 'my' }],
+    },
     {
       page: 'wallet',
       icon: <LuWallet />,
