@@ -1,6 +1,8 @@
 export const NOTIFICATION_TABS_MAP = {
   applications: {
     create: 'received',
+    accept: 'sent',
+    reject: 'sent',
   },
   cards: {
     add: 'my',
@@ -8,6 +10,8 @@ export const NOTIFICATION_TABS_MAP = {
   },
   invitations: {
     create: 'received',
+    accept: 'sent',
+    reject: 'sent',
   },
   lockers: {
     create: 'main',

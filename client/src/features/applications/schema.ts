@@ -7,3 +7,11 @@ export const createOrDeleteApplicationSchema = z.object({
 export type CreateOrDeleteApplicationType = z.infer<
   typeof createOrDeleteApplicationSchema
 >;
+
+export const acceptOrRejectApplicationSchema = z.object({
+  userId: z.number().int().min(1),
+});
+
+export type AcceptOrRejectApplicationType = z.infer<
+  typeof acceptOrRejectApplicationSchema
+>;
