@@ -1,5 +1,7 @@
 import {
   ForbiddenException,
+  forwardRef,
+  Inject,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
@@ -26,6 +28,7 @@ export class TownsService {
     private townsRepository: Repository<Town>,
     private mqttService: MqttService,
     private usersService: UsersService,
+    @Inject(forwardRef(() => ResidentsService))
     private residentsService: ResidentsService,
   ) {}
 

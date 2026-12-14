@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Town } from './town.entity';
 import { UsersModule } from '../users/users.module';
@@ -7,7 +7,11 @@ import { TownsController } from './towns.controller';
 import { TownsService } from './towns.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Town]), UsersModule, ResidentsModule],
+  imports: [
+    TypeOrmModule.forFeature([Town]),
+    UsersModule,
+    forwardRef(() => ResidentsModule),
+  ],
   controllers: [TownsController],
   providers: [TownsService],
   exports: [TownsService],
