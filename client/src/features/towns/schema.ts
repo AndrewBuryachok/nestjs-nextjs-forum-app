@@ -15,6 +15,12 @@ export const createTownWithUserSchema = createPlaceWithUserSchema;
 
 export type CreateTownWithUserType = z.infer<typeof createTownWithUserSchema>;
 
+export const upgradeTownSchema = z.object({
+  townId: z.number().int().min(1),
+});
+
+export type UpgradeTownType = z.infer<typeof upgradeTownSchema>;
+
 export const editTownSchema = createPlaceSchema.extend({
   townId: z.number().int().min(1),
 });
