@@ -10,6 +10,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Brackets, IsNull, Repository, SelectQueryBuilder } from 'typeorm';
 import { Transactional } from 'typeorm-transactional';
 import { Town } from './town.entity';
+import { TownChunk } from './town-chunk.entity';
 import { MqttService } from '../mqtt/mqtt.service';
 import { UsersService } from '../users/users.service';
 import { ResidentsService } from '../residents/residents.service';
@@ -26,6 +27,8 @@ export class TownsService {
   constructor(
     @InjectRepository(Town)
     private townsRepository: Repository<Town>,
+    @InjectRepository(TownChunk)
+    private townsChunksRepository: Repository<TownChunk>,
     private mqttService: MqttService,
     private usersService: UsersService,
     @Inject(forwardRef(() => ResidentsService))
@@ -61,6 +64,12 @@ export class TownsService {
 
   selectAllTowns(): Promise<Town[]> {
     return this.selectTownsQueryBuilder().getMany();
+  }
+
+  selectTownChunks(townId: number): Promise<TownChunk[]> {
+    return this.selectTownsChunksQueryBuilder()
+      .where('townChunk.townId = :townId', { townId })
+      .getMany();
   }
 
   @Transactional()
@@ -190,10 +199,21 @@ export class TownsService {
         { townId: id, resolvedAt: IsNull() },
         { resolvedAt: new Date() },
       );
+      await this.townsChunksRepository.softDelete({
+        townId: id,
+        deletedAt: IsNull(),
+      });
       await this.townsRepository.softDelete({ id });
     } catch (error) {
       throw new InternalServerErrorException(TownError.DELETE_FAILED);
     }
+  }
+
+  private selectTownsChunksQueryBuilder(): SelectQueryBuilder<TownChunk> {
+    return this.townsChunksRepository
+      .createQueryBuilder('townChunk')
+      .select(['townChunk.id', 'townChunk.x', 'townChunk.y'])
+      .orderBy('townChunk.id', 'ASC');
   }
 
   private selectTownsQueryBuilder(): SelectQueryBuilder<Town> {
@@ -210,6 +230,7 @@ export class TownsService {
       .innerJoin('town.user', 'ownerUser')
       .addSelect(['ownerUser.id', 'ownerUser.nick', 'ownerUser.avatar'])
       .loadRelationCountAndMap('town.residents', 'town.residents')
+      .loadRelationCountAndMap('town.chunks', 'town.townChunks')
       .where(
         new Brackets(
           (qb) => req.id && qb.where('town.id = :id', { id: req.id }),
