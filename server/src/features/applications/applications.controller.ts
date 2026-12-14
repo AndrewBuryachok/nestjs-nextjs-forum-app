@@ -1,8 +1,17 @@
-import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApplicationsService } from './applications.service';
 import { User } from '../users/user.entity';
 import { Town } from '../towns/town.entity';
 import { CreateApplicationDto } from './application.dto';
+import { TownIdDto } from '../towns/town.dto';
 import { MyId } from '../../common/decorators';
 import { Request, Response } from '../../common/interfaces';
 
@@ -32,5 +41,13 @@ export class ApplicationsController {
     @Body() dto: CreateApplicationDto,
   ): Promise<void> {
     return this.applicationsService.createApplication(myId, dto);
+  }
+
+  @Delete(':townId')
+  deleteApplication(
+    @MyId() myId: number,
+    @Param() { townId }: TownIdDto,
+  ): Promise<void> {
+    return this.applicationsService.deleteApplication(myId, townId);
   }
 }

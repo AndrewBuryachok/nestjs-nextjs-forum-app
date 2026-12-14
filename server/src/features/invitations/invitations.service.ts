@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   InternalServerErrorException,
+  NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Repository } from 'typeorm';
@@ -75,6 +76,24 @@ export class InvitationsService {
     );
   }
 
+  async deleteInvitation(myId: number, userId: number): Promise<void> {
+    await this.usersService.throwIfUserNotFound(userId);
+    const town = await this.townsService.throwIfNotTownMayor(myId);
+    const invitation = await this.throwIfInvitationNotFound(town.id, userId);
+    await this.delete(invitation.id);
+  }
+
+  async throwIfInvitationNotFound(
+    townId: number,
+    userId: number,
+  ): Promise<Invitation> {
+    const invitation = await this.findInvitationByTownAndUser(townId, userId);
+    if (!invitation) {
+      throw new NotFoundException(InvitationError.NOT_FOUND);
+    }
+    return invitation;
+  }
+
   private findInvitationByTownAndUser(
     townId: number,
     userId: number,
@@ -93,6 +112,17 @@ export class InvitationsService {
       return invitation;
     } catch (error) {
       throw new InternalServerErrorException(InvitationError.CREATE_FAILED);
+    }
+  }
+
+  private async delete(id: number): Promise<void> {
+    try {
+      await this.invitationsRepository.update(
+        { id },
+        { resolvedAt: new Date() },
+      );
+    } catch (error) {
+      throw new InternalServerErrorException(InvitationError.DELETE_FAILED);
     }
   }
 }
