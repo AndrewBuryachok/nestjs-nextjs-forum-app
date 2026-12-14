@@ -9,3 +9,7 @@ export const kickResidentAction = actionClient
   .action(({ parsedInput: { userId } }) => {
     return send('DELETE', `/residents/${userId}`);
   });
+
+export const leaveTownAction = actionClient.action(() => {
+  return send('DELETE', '/residents/me');
+});
