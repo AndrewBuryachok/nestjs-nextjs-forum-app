@@ -30,6 +30,9 @@ export const PAGE_TABS_MAP = {
     my: {},
     all: { roles: [Role.ADMIN] },
   },
+  residents: {
+    my: {},
+  },
   shops: {
     main: { public: true },
     my: {},
