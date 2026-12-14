@@ -6,6 +6,7 @@ import {
   LuCalendarDays,
   LuCreditCard,
   LuLandPlot,
+  LuMail,
   LuMailbox,
   LuPackage,
   LuShoppingCart,
@@ -23,7 +24,9 @@ export default function CustomEmptyState(props: Props) {
   const t = useTranslations();
 
   const icon = {
+    applications: <LuMail />,
     cards: <LuCreditCard />,
+    invitations: <LuMail />,
     lockers: <LuMailbox />,
     notifications: <LuBellOff />,
     orders: <LuPackage />,

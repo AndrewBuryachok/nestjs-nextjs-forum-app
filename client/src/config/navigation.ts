@@ -1,9 +1,17 @@
 import { Role } from '@/constants/roles';
 
 export const PAGE_TABS_MAP = {
+  applications: {
+    sent: {},
+    received: {},
+  },
   cards: {
     my: {},
     all: { roles: [Role.ADMIN] },
+  },
+  invitations: {
+    sent: {},
+    received: {},
   },
   lockers: {
     main: { public: true },
