@@ -1,20 +1,31 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Repository } from 'typeorm';
 import { Application } from './application.entity';
+import { MqttService } from '../mqtt/mqtt.service';
 import { UsersService } from '../users/users.service';
 import { TownsService } from '../towns/towns.service';
+import { ResidentsService } from '../residents/residents.service';
 import { User } from '../users/user.entity';
 import { Town } from '../towns/town.entity';
+import { CreateApplicationDto } from './application.dto';
+import { ApplicationError } from './application-errors.enum';
 import { Request, Response } from '../../common/interfaces';
+import { Notification } from '../../common/enums';
 
 @Injectable()
 export class ApplicationsService {
   constructor(
     @InjectRepository(Application)
     private applicationsRepository: Repository<Application>,
+    private mqttService: MqttService,
     private usersService: UsersService,
     private townsService: TownsService,
+    private residentsService: ResidentsService,
   ) {}
 
   async getSentApplications(
@@ -39,5 +50,51 @@ export class ApplicationsService {
     });
     const ids = applications.map((application) => application.userId);
     return this.usersService.getUsersByIds(ids, req);
+  }
+
+  async createApplication(
+    myId: number,
+    dto: CreateApplicationDto,
+  ): Promise<void> {
+    const town = await this.townsService.throwIfTownNotFound(dto.townId);
+    await this.residentsService.throwIfResidentAlreadyIn(myId);
+    const application = await this.findApplicationByTownAndUser(
+      dto.townId,
+      myId,
+    );
+    if (application) {
+      throw new BadRequestException(ApplicationError.ALREADY_EXISTS);
+    }
+    await this.create(dto.townId, myId);
+    this.mqttService.publishNotification(
+      myId,
+      town.userId,
+      myId,
+      Notification.CREATE_APPLICATION,
+    );
+  }
+
+  private findApplicationByTownAndUser(
+    townId: number,
+    userId: number,
+  ): Promise<Application | null> {
+    return this.applicationsRepository.findOneBy({
+      townId,
+      userId,
+      resolvedAt: IsNull(),
+    });
+  }
+
+  private async create(townId: number, userId: number): Promise<Application> {
+    try {
+      const application = this.applicationsRepository.create({
+        townId,
+        userId,
+      });
+      await this.applicationsRepository.save(application);
+      return application;
+    } catch (error) {
+      throw new InternalServerErrorException(ApplicationError.CREATE_FAILED);
+    }
   }
 }
