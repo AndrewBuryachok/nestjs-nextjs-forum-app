@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Repository } from 'typeorm';
+import { Transactional } from 'typeorm-transactional';
 import { Invitation } from './invitation.entity';
 import { MqttService } from '../mqtt/mqtt.service';
 import { UsersService } from '../users/users.service';
@@ -83,6 +84,33 @@ export class InvitationsService {
     await this.delete(invitation.id);
   }
 
+  @Transactional()
+  async acceptInvitation(myId: number, townId: number): Promise<void> {
+    const town = await this.townsService.throwIfTownNotFound(townId);
+    const invitation = await this.throwIfInvitationNotFound(townId, myId);
+    await this.residentsService.throwIfResidentAlreadyIn(myId);
+    await this.residentsService.createResident(townId, myId);
+    await this.accept(invitation.id);
+    this.mqttService.publishNotification(
+      myId,
+      town.userId,
+      myId,
+      Notification.ACCEPT_INVITATION,
+    );
+  }
+
+  async rejectInvitation(myId: number, townId: number): Promise<void> {
+    const town = await this.townsService.throwIfTownNotFound(townId);
+    const invitation = await this.throwIfInvitationNotFound(townId, myId);
+    await this.reject(invitation.id);
+    this.mqttService.publishNotification(
+      myId,
+      town.userId,
+      myId,
+      Notification.REJECT_INVITATION,
+    );
+  }
+
   async throwIfInvitationNotFound(
     townId: number,
     userId: number,
@@ -123,6 +151,28 @@ export class InvitationsService {
       );
     } catch (error) {
       throw new InternalServerErrorException(InvitationError.DELETE_FAILED);
+    }
+  }
+
+  private async accept(id: number): Promise<void> {
+    try {
+      await this.invitationsRepository.update(
+        { id },
+        { accepted: true, resolvedAt: new Date() },
+      );
+    } catch (error) {
+      throw new InternalServerErrorException(InvitationError.ACCEPT_FAILED);
+    }
+  }
+
+  private async reject(id: number): Promise<void> {
+    try {
+      await this.invitationsRepository.update(
+        { id },
+        { accepted: false, resolvedAt: new Date() },
+      );
+    } catch (error) {
+      throw new InternalServerErrorException(InvitationError.REJECT_FAILED);
     }
   }
 }

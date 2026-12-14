@@ -11,6 +11,7 @@ import { ApplicationsService } from './applications.service';
 import { User } from '../users/user.entity';
 import { Town } from '../towns/town.entity';
 import { CreateApplicationDto } from './application.dto';
+import { UserIdDto } from '../users/user.dto';
 import { TownIdDto } from '../towns/town.dto';
 import { MyId } from '../../common/decorators';
 import { Request, Response } from '../../common/interfaces';
@@ -49,5 +50,21 @@ export class ApplicationsController {
     @Param() { townId }: TownIdDto,
   ): Promise<void> {
     return this.applicationsService.deleteApplication(myId, townId);
+  }
+
+  @Post(':userId/accept')
+  acceptApplication(
+    @MyId() myId: number,
+    @Param() { userId }: UserIdDto,
+  ): Promise<void> {
+    return this.applicationsService.acceptApplication(myId, userId);
+  }
+
+  @Post(':userId/reject')
+  rejectApplication(
+    @MyId() myId: number,
+    @Param() { userId }: UserIdDto,
+  ): Promise<void> {
+    return this.applicationsService.rejectApplication(myId, userId);
   }
 }

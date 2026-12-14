@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { IsNull, Repository } from 'typeorm';
+import { Transactional } from 'typeorm-transactional';
 import { Application } from './application.entity';
 import { MqttService } from '../mqtt/mqtt.service';
 import { UsersService } from '../users/users.service';
@@ -81,6 +82,35 @@ export class ApplicationsService {
     await this.delete(application.id);
   }
 
+  @Transactional()
+  async acceptApplication(myId: number, userId: number): Promise<void> {
+    await this.usersService.throwIfUserNotFound(userId);
+    const town = await this.townsService.throwIfNotTownMayor(myId);
+    const application = await this.throwIfApplicationNotFound(town.id, userId);
+    await this.residentsService.throwIfResidentAlreadyIn(userId);
+    await this.residentsService.createResident(town.id, userId);
+    await this.accept(application.id);
+    this.mqttService.publishNotification(
+      myId,
+      userId,
+      town.id,
+      Notification.ACCEPT_APPLICATION,
+    );
+  }
+
+  async rejectApplication(myId: number, userId: number): Promise<void> {
+    await this.usersService.throwIfUserNotFound(userId);
+    const town = await this.townsService.throwIfNotTownMayor(myId);
+    const application = await this.throwIfApplicationNotFound(town.id, userId);
+    await this.reject(application.id);
+    this.mqttService.publishNotification(
+      myId,
+      userId,
+      town.id,
+      Notification.REJECT_APPLICATION,
+    );
+  }
+
   async throwIfApplicationNotFound(
     townId: number,
     userId: number,
@@ -124,6 +154,28 @@ export class ApplicationsService {
       );
     } catch (error) {
       throw new InternalServerErrorException(ApplicationError.DELETE_FAILED);
+    }
+  }
+
+  private async accept(id: number): Promise<void> {
+    try {
+      await this.applicationsRepository.update(
+        { id },
+        { accepted: true, resolvedAt: new Date() },
+      );
+    } catch (error) {
+      throw new InternalServerErrorException(ApplicationError.ACCEPT_FAILED);
+    }
+  }
+
+  private async reject(id: number): Promise<void> {
+    try {
+      await this.applicationsRepository.update(
+        { id },
+        { accepted: false, resolvedAt: new Date() },
+      );
+    } catch (error) {
+      throw new InternalServerErrorException(ApplicationError.REJECT_FAILED);
     }
   }
 }

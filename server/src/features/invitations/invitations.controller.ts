@@ -12,6 +12,7 @@ import { User } from '../users/user.entity';
 import { Town } from '../towns/town.entity';
 import { CreateInvitationDto } from './invitation.dto';
 import { UserIdDto } from '../users/user.dto';
+import { TownIdDto } from '../towns/town.dto';
 import { MyId } from '../../common/decorators';
 import { Request, Response } from '../../common/interfaces';
 
@@ -49,5 +50,21 @@ export class InvitationsController {
     @Param() { userId }: UserIdDto,
   ): Promise<void> {
     return this.invitationsService.deleteInvitation(myId, userId);
+  }
+
+  @Post(':townId/accept')
+  acceptInvitation(
+    @MyId() myId: number,
+    @Param() { townId }: TownIdDto,
+  ): Promise<void> {
+    return this.invitationsService.acceptInvitation(myId, townId);
+  }
+
+  @Post(':townId/reject')
+  rejectInvitation(
+    @MyId() myId: number,
+    @Param() { townId }: TownIdDto,
+  ): Promise<void> {
+    return this.invitationsService.rejectInvitation(myId, townId);
   }
 }
