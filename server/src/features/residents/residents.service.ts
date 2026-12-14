@@ -9,6 +9,7 @@ import { Resident } from './resident.entity';
 import { UsersService } from '../users/users.service';
 import { User } from '../users/user.entity';
 import { ResidentError } from './resident-errors.enum';
+import { Request, Response } from '../../common/interfaces';
 
 @Injectable()
 export class ResidentsService {
@@ -17,6 +18,14 @@ export class ResidentsService {
     private residentsRepository: Repository<Resident>,
     private usersService: UsersService,
   ) {}
+
+  async getMyResidents(myId: number, req: Request): Promise<Response<User>> {
+    const residents = await this.residentsRepository.findBy({
+      town: { residents: { userId: myId } },
+    });
+    const ids = residents.map((resident) => resident.userId);
+    return this.usersService.getUsersByIds(ids, req);
+  }
 
   async selectTownResidents(townId: number): Promise<User[]> {
     const residents = await this.residentsRepository.findBy({ townId });
