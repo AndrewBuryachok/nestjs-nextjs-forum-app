@@ -4,6 +4,14 @@ import { viewTownAction } from '../actions/view-town-action';
 import { viewTownResidentsAction } from '../actions/view-town-residents-action';
 import { viewTownChunksAction } from '../actions/view-town-chunks-action';
 import {
+  addMyTownChunkAction,
+  addUserTownChunkAction,
+} from '../actions/add-town-chunk-action';
+import {
+  removeMyTownChunkAction,
+  removeUserTownChunkAction,
+} from '../actions/remove-town-chunk-action';
+import {
   editMyTownAction,
   editUserTownAction,
 } from '../actions/edit-town-action';
@@ -21,8 +29,18 @@ type Props = {
 export default function TownsActions(props: Props) {
   const actions = {
     main: [],
-    my: [editMyTownAction, deleteMyTownAction],
-    all: [editUserTownAction, deleteUserTownAction],
+    my: [
+      addMyTownChunkAction,
+      removeMyTownChunkAction,
+      editMyTownAction,
+      deleteMyTownAction,
+    ],
+    all: [
+      addUserTownChunkAction,
+      removeUserTownChunkAction,
+      editUserTownAction,
+      deleteUserTownAction,
+    ],
   }[props.tab];
 
   return (
