@@ -4,6 +4,10 @@ import { viewTownAction } from '../actions/view-town-action';
 import { viewTownResidentsAction } from '../actions/view-town-residents-action';
 import { viewTownChunksAction } from '../actions/view-town-chunks-action';
 import {
+  upgradeMyTownAction,
+  upgradeUserTownAction,
+} from '../actions/upgrade-town-action';
+import {
   addMyTownChunkAction,
   addUserTownChunkAction,
 } from '../actions/add-town-chunk-action';
@@ -30,12 +34,14 @@ export default function TownsActions(props: Props) {
   const actions = {
     main: [],
     my: [
+      upgradeMyTownAction,
       addMyTownChunkAction,
       removeMyTownChunkAction,
       editMyTownAction,
       deleteMyTownAction,
     ],
     all: [
+      upgradeUserTownAction,
       addUserTownChunkAction,
       removeUserTownChunkAction,
       editUserTownAction,
