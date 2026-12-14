@@ -12,6 +12,8 @@ import { MqttService } from '../mqtt/mqtt.service';
 import { UsersService } from '../users/users.service';
 import { ResidentsService } from '../residents/residents.service';
 import { Resident } from '../residents/resident.entity';
+import { Invitation } from '../invitations/invitation.entity';
+import { Application } from '../applications/application.entity';
 import { CreateTownWithUserDto, EditTownDto } from './town.dto';
 import { TownError } from './town-errors.enum';
 import { Request, Response } from '../../common/interfaces';
@@ -44,6 +46,13 @@ export class TownsService {
   async getAllTowns(req: Request): Promise<Response<Town>> {
     const [data, total] =
       await this.getTownsQueryBuilder(req).getManyAndCount();
+    return { data, total };
+  }
+
+  async getTownsByIds(ids: number[], req: Request): Promise<Response<Town>> {
+    const [data, total] = await this.getTownsQueryBuilder(req)
+      .andWhere('town.id = ANY (:ids)', { ids })
+      .getManyAndCount();
     return { data, total };
   }
 
@@ -152,6 +161,16 @@ export class TownsService {
         townId: id,
         deletedAt: IsNull(),
       });
+      await this.townsRepository.manager.update(
+        Invitation,
+        { townId: id, resolvedAt: IsNull() },
+        { resolvedAt: new Date() },
+      );
+      await this.townsRepository.manager.update(
+        Application,
+        { townId: id, resolvedAt: IsNull() },
+        { resolvedAt: new Date() },
+      );
       await this.townsRepository.softDelete({ id });
     } catch (error) {
       throw new InternalServerErrorException(TownError.DELETE_FAILED);
