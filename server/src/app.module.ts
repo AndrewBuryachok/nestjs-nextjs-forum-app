@@ -11,6 +11,8 @@ import { AuthModule } from './features/auth/auth.module';
 import { UsersModule } from './features/users/users.module';
 import { TownsModule } from './features/towns/towns.module';
 import { ResidentsModule } from './features/residents/residents.module';
+import { InvitationsModule } from './features/invitations/invitations.module';
+import { ApplicationsModule } from './features/applications/applications.module';
 import { CardsModule } from './features/cards/cards.module';
 import { TransactionsModule } from './features/transactions/transactions.module';
 import { PlotsModule } from './features/plots/plots.module';
@@ -52,6 +54,8 @@ import { AtGuard, RolesGuard } from './common/guards';
     UsersModule,
     TownsModule,
     ResidentsModule,
+    InvitationsModule,
+    ApplicationsModule,
     CardsModule,
     TransactionsModule,
     PlotsModule,

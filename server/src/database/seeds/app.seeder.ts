@@ -4,6 +4,8 @@ import { faker } from '@faker-js/faker';
 import { User } from '../../features/users/user.entity';
 import { Town } from '../../features/towns/town.entity';
 import { Resident } from '../../features/residents/resident.entity';
+import { Invitation } from '../../features/invitations/invitation.entity';
+import { Application } from '../../features/applications/application.entity';
 import { Card } from '../../features/cards/card.entity';
 import { CardUser } from '../../features/cards/card-user.entity';
 import { Transaction } from '../../features/transactions/transaction.entity';
@@ -42,6 +44,24 @@ export default class AppSeeder implements Seeder {
     for (const town of towns) {
       const resident = await residentFactory.make({ town, user: town.user });
       residents.push(resident);
+    }
+    const invitationFactory = factoryManager.get(Invitation);
+    const invitations: Invitation[] = [];
+    for (const town of towns) {
+      const u = faker.helpers.arrayElements(users, { min: 1, max: 5 });
+      for (const user of u) {
+        const invitation = await invitationFactory.make({ town, user });
+        invitations.push(invitation);
+      }
+    }
+    const applicationFactory = factoryManager.get(Application);
+    const applications: Application[] = [];
+    for (const town of towns) {
+      const u = faker.helpers.arrayElements(users, { min: 1, max: 5 });
+      for (const user of u) {
+        const application = await applicationFactory.make({ town, user });
+        applications.push(application);
+      }
     }
     for (let i = 0; i < 5; i++) {
       const town = faker.helpers.arrayElement(towns);
@@ -256,6 +276,8 @@ export default class AppSeeder implements Seeder {
     await dataSource.getRepository(User).save(users);
     await dataSource.getRepository(Town).save(towns);
     await dataSource.getRepository(Resident).save(residents);
+    await dataSource.getRepository(Invitation).save(invitations);
+    await dataSource.getRepository(Application).save(applications);
     await dataSource.getRepository(Card).save(cards);
     await dataSource.getRepository(CardUser).save(cardsUsers);
     await dataSource.getRepository(Transaction).save(transactions);
