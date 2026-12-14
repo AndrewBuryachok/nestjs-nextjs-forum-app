@@ -7,6 +7,7 @@ import PlaceIconWithText from '@/features/places/components/place-icon-with-text
 import LevelBadge from './level-badge';
 import UserAvatarWithNickAndText from '@/features/users/components/user-avatar-with-nick-and-text';
 import ResidentsProgress from './residents-progress';
+import ChunksProgress from './chunks-progress';
 import TownsActions from './towns-actions';
 
 type Props = {
@@ -38,6 +39,7 @@ export default function TownsCard(props: Props) {
           level={props.town.level}
           residents={props.town.residents}
         />
+        <ChunksProgress level={props.town.level} chunks={props.town.chunks} />
       </Card.Footer>
       <Card.Footer justifyContent='flex-end'>
         <TownsActions tab={props.tab} town={props.town} />

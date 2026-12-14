@@ -3,6 +3,9 @@ import { Town } from '../types';
 import AddTownChunkForm from '../forms/add-town-chunk-form';
 
 export const addTownChunkFactory = (town: Town, isAll: boolean) => ({
+  disabled:
+    town.chunks ===
+    Number(process.env.NEXT_PUBLIC_MAX_TOWN_CHUNKS!.split(',')[town.level - 1]),
   userId: isAll ? 0 : town.user.id,
   action: 'add',
   dialog: 'chunk',
