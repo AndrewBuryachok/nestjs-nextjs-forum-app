@@ -4,6 +4,7 @@ import { Town } from '../types';
 import ViewForm from '@/components/view-form';
 import UserInput from '@/features/users/components/user-input';
 import PlaceInput from '@/features/places/components/place-input';
+import LevelBadge from '../components/level-badge';
 import DateInput from '@/components/date-input';
 
 type Props = {
@@ -26,6 +27,10 @@ export default function ViewTownForm(props: Props) {
       <Field.Root>
         <Field.Label>{t('columns.town')}</Field.Label>
         <PlaceInput place={props.town} />
+      </Field.Root>
+      <Field.Root>
+        <Field.Label>{t('columns.level')}</Field.Label>
+        <LevelBadge level={props.town.level} />
       </Field.Root>
       <Field.Root>
         <Field.Label>{t('columns.created')}</Field.Label>

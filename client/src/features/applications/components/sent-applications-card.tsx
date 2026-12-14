@@ -1,8 +1,9 @@
 import { useTranslations } from 'next-intl';
-import { Card } from '@chakra-ui/react';
+import { Card, Flex } from '@chakra-ui/react';
 import { Town } from '@/features/towns/types';
 import CardWrapper from '@/components/card-wrapper';
 import PlaceIconWithText from '@/features/places/components/place-icon-with-text';
+import LevelBadge from '@/features/towns/components/level-badge';
 import UserAvatarWithNickAndText from '@/features/users/components/user-avatar-with-nick-and-text';
 import SentApplicationsActions from './sent-applications-actions';
 
@@ -16,7 +17,12 @@ export default function SentApplicationsCard(props: Props) {
   return (
     <CardWrapper>
       <Card.Header>
-        <PlaceIconWithText place={props.town} />
+        <Flex justify='space-between'>
+          <PlaceIconWithText place={props.town} />
+          <div>
+            <LevelBadge level={props.town.level} />
+          </div>
+        </Flex>
       </Card.Header>
       <Card.Body>
         <UserAvatarWithNickAndText

@@ -1,9 +1,10 @@
 import { useTranslations } from 'next-intl';
-import { Card } from '@chakra-ui/react';
+import { Card, Flex } from '@chakra-ui/react';
 import { PAGE_TABS_MAP } from '@/config/navigation';
 import { Town } from '../types';
 import CardWrapper from '@/components/card-wrapper';
 import PlaceIconWithText from '@/features/places/components/place-icon-with-text';
+import LevelBadge from './level-badge';
 import UserAvatarWithNickAndText from '@/features/users/components/user-avatar-with-nick-and-text';
 import TownsActions from './towns-actions';
 
@@ -18,7 +19,12 @@ export default function TownsCard(props: Props) {
   return (
     <CardWrapper>
       <Card.Header>
-        <PlaceIconWithText place={props.town} />
+        <Flex justify='space-between'>
+          <PlaceIconWithText place={props.town} />
+          <div>
+            <LevelBadge level={props.town.level} />
+          </div>
+        </Flex>
       </Card.Header>
       <Card.Body>
         <UserAvatarWithNickAndText
