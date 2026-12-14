@@ -10,4 +10,11 @@ export interface BaseTownWithUser extends BasePlace {
 export interface Town extends Place {
   user: BaseUser;
   residents: number;
+  chunks: number;
+}
+
+export interface TownChunk {
+  id: number;
+  x: number;
+  y: number;
 }
