@@ -6,6 +6,7 @@ import CardWrapper from '@/components/card-wrapper';
 import PlaceIconWithText from '@/features/places/components/place-icon-with-text';
 import LevelBadge from './level-badge';
 import UserAvatarWithNickAndText from '@/features/users/components/user-avatar-with-nick-and-text';
+import ResidentsProgress from './residents-progress';
 import TownsActions from './towns-actions';
 
 type Props = {
@@ -32,6 +33,12 @@ export default function TownsCard(props: Props) {
           text={t('columns.mayor')}
         />
       </Card.Body>
+      <Card.Footer>
+        <ResidentsProgress
+          level={props.town.level}
+          residents={props.town.residents}
+        />
+      </Card.Footer>
       <Card.Footer justifyContent='flex-end'>
         <TownsActions tab={props.tab} town={props.town} />
       </Card.Footer>
