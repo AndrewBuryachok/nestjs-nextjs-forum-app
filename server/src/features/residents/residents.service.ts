@@ -33,6 +33,12 @@ export class ResidentsService {
     return this.usersService.selectUsersByIds(ids);
   }
 
+  async selectNotResidents(): Promise<User[]> {
+    const residents = await this.residentsRepository.find();
+    const ids = residents.map((resident) => resident.userId);
+    return this.usersService.selectUsersByNotIds(ids);
+  }
+
   async createResident(townId: number, userId: number): Promise<void> {
     await this.create(townId, userId);
   }
