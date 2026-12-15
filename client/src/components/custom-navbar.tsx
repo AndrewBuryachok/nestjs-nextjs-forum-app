@@ -15,6 +15,7 @@ export default function CustomNavbar() {
       page: 'towns',
       icon: <LuBuilding />,
       links: [
+        { page: 'map' },
         { page: 'towns' },
         { page: 'residents', tab: 'my' },
         { page: 'invitations', tab: 'sent' },
