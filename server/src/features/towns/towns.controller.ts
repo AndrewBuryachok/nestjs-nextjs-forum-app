@@ -47,6 +47,12 @@ export class TownsController {
   }
 
   @Public()
+  @Get('map')
+  getMapTowns(): Promise<Town[]> {
+    return this.townsService.getMapTowns();
+  }
+
+  @Public()
   @Get('all/select')
   selectAllTowns(): Promise<Town[]> {
     return this.townsService.selectAllTowns();

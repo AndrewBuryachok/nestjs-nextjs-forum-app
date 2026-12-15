@@ -62,6 +62,14 @@ export class TownsService {
     return { data, total };
   }
 
+  getMapTowns(): Promise<Town[]> {
+    return this.getTownsQueryBuilder({})
+      .leftJoin('town.townChunks', 'townChunk')
+      .addSelect(['townChunk.id', 'townChunk.x', 'townChunk.y'])
+      .addOrderBy('townChunk.id', 'DESC')
+      .getMany();
+  }
+
   async getTownsByIds(ids: number[], req: Request): Promise<Response<Town>> {
     const [data, total] = await this.getTownsQueryBuilder(req)
       .andWhere('town.id = ANY (:ids)', { ids })
