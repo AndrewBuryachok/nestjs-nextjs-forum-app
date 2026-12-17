@@ -9,7 +9,8 @@ import {
 
 export default setSeederFactory(Shop, (faker) => {
   const shop = new Shop();
-  shop.name = faker.location.city();
+  const number = faker.number.int({ min: 1, max: 10 });
+  shop.name = `Магазин ${number}`;
   shop.x = faker.number.int({ min: PLACE_X_MIN, max: PLACE_X_MAX });
   shop.y = faker.number.int({ min: PLACE_Y_MIN, max: PLACE_Y_MAX });
   return shop;

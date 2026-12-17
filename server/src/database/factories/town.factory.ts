@@ -1,4 +1,5 @@
 import { setSeederFactory } from 'typeorm-extension';
+import { fakerRU } from '@faker-js/faker';
 import { Town } from '../../features/towns/town.entity';
 import {
   PLACE_X_MAX,
@@ -9,7 +10,7 @@ import {
 
 export default setSeederFactory(Town, (faker) => {
   const town = new Town();
-  town.name = faker.location.city();
+  town.name = fakerRU.location.city();
   town.x = faker.number.int({ min: PLACE_X_MIN, max: PLACE_X_MAX });
   town.y = faker.number.int({ min: PLACE_Y_MIN, max: PLACE_Y_MAX });
   return town;
