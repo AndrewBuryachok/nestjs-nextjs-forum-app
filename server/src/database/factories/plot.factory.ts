@@ -9,7 +9,8 @@ import {
 
 export default setSeederFactory(Plot, (faker) => {
   const plot = new Plot();
-  plot.name = faker.location.city();
+  const number = faker.number.int({ min: 1, max: 10 });
+  plot.name = `Участок ${number}`;
   plot.x = faker.number.int({ min: PLACE_X_MIN, max: PLACE_X_MAX });
   plot.y = faker.number.int({ min: PLACE_Y_MIN, max: PLACE_Y_MAX });
   plot.price = faker.number.int({ min: 1, max: 10 });
