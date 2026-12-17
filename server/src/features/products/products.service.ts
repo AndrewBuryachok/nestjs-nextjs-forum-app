@@ -200,6 +200,12 @@ export class ProductsService {
             qb.where('product.userId = :userId', { userId: req.user }),
         ),
       )
+      .andWhere(
+        new Brackets(
+          (qb) =>
+            req.item && qb.where('product.item = :item', { item: req.item }),
+        ),
+      )
       .orderBy({
         ...(req.sort === Sort.ASC && { 'product.price': 'ASC' }),
         ...(req.sort === Sort.DESC && { 'product.price': 'DESC' }),
