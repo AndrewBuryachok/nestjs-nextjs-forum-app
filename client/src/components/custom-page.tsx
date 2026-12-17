@@ -3,6 +3,7 @@ import { ButtonGroup, Flex } from '@chakra-ui/react';
 import { PAGE_TABS_MAP } from '@/config/navigation';
 import CustomHeading from './custom-heading';
 import SearchButton from './search-button';
+import SortButton from './sort-button';
 import CustomTabs from './custom-tabs';
 import GallerySkeleton from './gallery-skeleton';
 
@@ -21,6 +22,7 @@ export default function CustomPage(props: Props) {
         <ButtonGroup size='xs' variant='ghost'>
           {props.action}
           <SearchButton />
+          <SortButton />
         </ButtonGroup>
       </Flex>
       <CustomTabs page={props.page} tab={props.tab} />
