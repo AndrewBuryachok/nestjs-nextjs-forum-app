@@ -8,6 +8,7 @@ import { DataSource } from 'typeorm';
 import { addTransactionalDataSource } from 'typeorm-transactional';
 import { MqttModule } from './features/mqtt/mqtt.module';
 import { AuthModule } from './features/auth/auth.module';
+import { SantasModule } from './features/santas/santas.module';
 import { UsersModule } from './features/users/users.module';
 import { TownsModule } from './features/towns/towns.module';
 import { ResidentsModule } from './features/residents/residents.module';
@@ -21,6 +22,8 @@ import { ShopsModule } from './features/shops/shops.module';
 import { ProductsModule } from './features/products/products.module';
 import { LockersModule } from './features/lockers/lockers.module';
 import { OrdersModule } from './features/orders/orders.module';
+import { ForumController } from './features/forum/forum.controller';
+import { ForumService } from './features/forum/forum.service';
 import { AtGuard, RolesGuard } from './common/guards';
 
 @Module({
@@ -51,6 +54,7 @@ import { AtGuard, RolesGuard } from './common/guards';
     }),
     MqttModule,
     AuthModule,
+    SantasModule,
     UsersModule,
     TownsModule,
     ResidentsModule,
@@ -65,7 +69,9 @@ import { AtGuard, RolesGuard } from './common/guards';
     LockersModule,
     OrdersModule,
   ],
+  controllers: [ForumController],
   providers: [
+    ForumService,
     { provide: APP_GUARD, useClass: AtGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
     {
