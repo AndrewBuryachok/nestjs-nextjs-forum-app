@@ -13,7 +13,7 @@ import { ShopsService } from '../shops/shops.service';
 import { CreateProductWithUserDto, EditProductDto } from './product.dto';
 import { ProductError } from './product-errors.enum';
 import { Request, Response } from '../../common/interfaces';
-import { Notification } from '../../common/enums';
+import { Notification, Sort } from '../../common/enums';
 
 @Injectable()
 export class ProductsService {
@@ -200,7 +200,11 @@ export class ProductsService {
             qb.where('product.userId = :userId', { userId: req.user }),
         ),
       )
-      .orderBy('product.id', 'DESC')
+      .orderBy({
+        ...(req.sort === Sort.ASC && { 'product.price': 'ASC' }),
+        ...(req.sort === Sort.DESC && { 'product.price': 'DESC' }),
+        'product.id': 'DESC',
+      })
       .skip(req.skip)
       .take(req.take);
   }
